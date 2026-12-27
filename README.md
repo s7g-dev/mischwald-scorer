@@ -16,7 +16,7 @@ pnpm install
 pnpm dev               # https://localhost:5173 (self-signed certificate: accept it once)
 ```
 
-The app needs trained models in `public/models/` (`detector.onnx`, `species.onnx`, `symbol.onnx` and their `.json`). They are not in git; train them with [ml/README.md](ml/README.md). Without them the app shows a message.
+The app needs trained models in `public/models/` (`detector.onnx`, `species.onnx`, `symbol.onnx` and their `.json`). They are in git; retrain them with [ml/README.md](ml/README.md). Without them the app shows a message.
 
 - Open `https://localhost:5173/`. The app asks for the camera and starts detecting by itself.
 - `https://localhost:5173/?debug=true` also draws every detected part with its species, lists the scores, and shows fps and timings.
@@ -64,9 +64,9 @@ tests/         vitest unit tests
 eval/          pnpm cv:eval
 ml/            Python training pipeline (uv): synthetic data, labelling, training, ONNX export
 resources/     gitignored: rule PDFs, card photos, fixtures, ML data
-public/models/ gitignored: trained ONNX models, loaded by the app
+public/models/ trained ONNX models, loaded by the app
 ```
 
 ## Licence notes
 
-The game, its card art and its rules belong to their publisher. They are not part of this repository: `resources/` and the trained models are gitignored. The ML training uses Ultralytics YOLO (AGPL-3.0).
+The game, its card art and its rules belong to their publisher. They are not part of this repository: `resources/` is gitignored. The code and the trained models are licensed under [AGPL-3.0](LICENSE), because the ML training uses Ultralytics YOLO (AGPL-3.0).

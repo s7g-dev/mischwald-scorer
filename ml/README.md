@@ -12,7 +12,7 @@ The models only report what they see. The app builds the tree composition from t
 
 Training data is mostly **synthetic**: a script lays out trees with halves attached, using photos of your real cards, on random backgrounds with fingers, blur and perspective. Every label in these images is exact. **Real** labelled frames from phone videos close the gap to real cameras.
 
-Everything in `resources/ml/` is gitignored: the card artwork is copyrighted and the files are large. The trained models go to `public/models/`, which is gitignored too.
+Everything in `resources/ml/` is gitignored: the card artwork is copyrighted and the files are large. The trained models go to `public/models/`, which is committed.
 
 ## Setup (once)
 

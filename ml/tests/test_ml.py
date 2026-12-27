@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pytest
 
-from mischwald_ml import common, real, synth
+from mischwald_ml import common, real, synth, train
 
 
 def test_parse_label():
@@ -61,3 +61,13 @@ def test_warp_quad_accepts_strided_corners():
     kp = np.array([[10, 10, 1], [90, 10, 1], [90, 90, 1], [10, 90, 1]], np.float32)[:, :2]  # strided, like torch keypoints
     assert not kp.flags["C_CONTIGUOUS"]
     assert common.warp_quad(img, kp, 32, 32).shape == (32, 32, 3)
+
+
+def test_copy_model_drops_the_local_path(tmp_path):
+    import onnx
+
+    m = onnx.helper.make_model(onnx.helper.make_graph([], "g", [], []))
+    onnx.helper.set_model_props(m, {"description": "Ultralytics X model trained on /Users/me/det.yaml", "task": "pose"})
+    onnx.save(m, tmp_path / "a.onnx")
+    train.copy_model(tmp_path / "a.onnx", tmp_path / "b.onnx")
+    assert {p.key: p.value for p in onnx.load(tmp_path / "b.onnx").metadata_props} == {"description": "Ultralytics X model", "task": "pose"}

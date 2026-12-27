@@ -1,0 +1,12 @@
+{
+ "task": "pose",
+ "imgsz": 640,
+ "names": [
+  "tree",
+  "sapling",
+  "top",
+  "bottom",
+  "left",
+  "right"
+ ]
+}

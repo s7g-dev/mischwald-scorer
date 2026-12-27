@@ -16,7 +16,7 @@ Read `README.md` first, and `ml/README.md` for anything in `ml/`.
 
 ## Rules
 - The base URL (`https://localhost:5173/`) must do the full job. No test-only query parameters or app hooks. `?debug=true` only adds visual output. Verify with tests, `pnpm cv:eval` or a fake camera (headless Chrome with `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<file.mjpeg>`).
-- Never commit `resources/` (copyrighted card art, user photos and videos), `public/models/` or `eval-out/`. They are gitignored.
+- Never commit `resources/` (copyrighted card art, user photos and videos) or `eval-out/`. They are gitignored. The models in `public/models/` are committed.
 - Never train or export against the user's data and models (`resources/ml/`, `public/models/`) without being asked. For smoke tests, set `MISCHWALD_ML_DATA` and `MISCHWALD_ML_MODELS` to a scratch folder; `mwml train --yes` skips the confirmation only there.
 - UI text is German. Code, comments and docs are English.
 - Keep it small: no framework, no new dependency for a few lines, comments only for non-obvious reasons.

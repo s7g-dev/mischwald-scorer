@@ -71,6 +71,17 @@ def train(kind: str, epochs: int | None = None, start: str | None = None) -> Non
     export(kind)
 
 
+def copy_model(src: str | Path, dst: Path) -> None:
+    """Copy an ONNX model without the local dataset path that ultralytics writes into its description."""
+    import onnx
+
+    model = onnx.load(src)
+    for p in model.metadata_props:
+        if p.key == "description":
+            p.value = p.value.split(" trained on ")[0]
+    onnx.save(model, dst)
+
+
 def export(kind: str) -> None:
     from ultralytics import YOLO
 
@@ -78,7 +89,7 @@ def export(kind: str) -> None:
     imgsz = 640 if kind == "detector" else CLS_SIZE
     onnx = model.export(format="onnx", imgsz=imgsz, simplify=True)
     MODELS.mkdir(parents=True, exist_ok=True)
-    shutil.copy(onnx, MODELS / f"{kind}.onnx")
+    copy_model(onnx, MODELS / f"{kind}.onnx")
     names = PARTS if kind == "detector" else [model.names[i] for i in sorted(model.names)]
     (MODELS / f"{kind}.json").write_text(json.dumps({"task": model.task, "imgsz": imgsz, "names": names}, indent=1))
     print(f"exported {MODELS / f'{kind}.onnx'} ({len(names)} classes)")

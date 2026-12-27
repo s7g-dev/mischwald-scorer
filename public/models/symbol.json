@@ -1,0 +1,14 @@
+{
+ "task": "classify",
+ "imgsz": 224,
+ "names": [
+  "ahorn",
+  "birke",
+  "buche",
+  "douglasie",
+  "eiche",
+  "kastanie",
+  "linde",
+  "tanne"
+ ]
+}
