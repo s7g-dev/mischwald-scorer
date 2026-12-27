@@ -1,9 +1,15 @@
 import './style.css';
+import * as ort from 'onnxruntime-web/wasm';
 import { startCamera } from './camera';
 import { loadOpenCV } from './cv/opencv';
 import { compose, mainTree } from './forest/compose';
 import { detectParts, loadModels, type Timing } from './ml/models';
 import { debug, drawParts, renderParts, renderTree, setError, setStatus } from './ui';
+
+// iOS WebKit cannot allocate the shared memory of multi-threaded wasm ("RangeError: Out of memory" in initWasm).
+// iPadOS reports itself as a Mac with touch.
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+if (ios) ort.env.wasm.numThreads = 1;
 
 const video = document.getElementById('video') as HTMLVideoElement;
 const canvas = document.createElement('canvas');
