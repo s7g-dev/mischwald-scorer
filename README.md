@@ -2,9 +2,10 @@
 
 A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It runs entirely in the browser, with no server: you scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
 
-**Status:** card detection. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Hinzufügen" adds a confidently detected tree to the forest (in memory; "Wald" opens it as a bottom panel where trees can be removed and a new game started). It doesn't score yet.
+**Status:** detection and scoring for the base game; expansions are not supported yet. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Hinzufügen" adds a confidently detected tree to the forest (in memory). "Wald" opens the forest as a bottom panel with the points per tree and card and the total. There you also enter what the camera cannot see (cards in the cave, majorities against other players), remove trees or start a new game.
 - Detection: ML models (a part detector and species/symbol classifiers) running in the browser with onnxruntime-web. They are trained with `ml/` and loaded from `public/models/`.
 - `src/forest/compose.ts` builds the tree composition from the detected parts.
+- `src/score/` scores the forest; the base-game rules are in `rules.ts`.
 - The first pipeline (OpenCV outlines + Tesseract OCR) stays only as a baseline in `pnpm cv:eval`.
 
 ## Quick start
@@ -56,10 +57,11 @@ docs/          game knowledge: rules, symbols, card anatomy, scoring schema, one
 src/           the web app (Vite + TypeScript, no framework)
   ml/          onnxruntime-web: part detector + species/symbol classifiers
   forest/      tree composition from detected parts
+  score/       base-game rules and the forest score
   cards/       card catalog (from docs/cards) and fuzzy name matching
   cv/          OpenCV loading, warping; outline detection (OCR baseline)
   ocr/, identify.ts, tracker.ts   OCR baseline, used by pnpm cv:eval
-  main.ts      camera loop;  ui.ts: current tree, debug overlay
+  main.ts      camera loop;  ui.ts: current tree, forest panel, debug overlay
 tests/         vitest unit tests
 eval/          pnpm cv:eval
 ml/            Python training pipeline (uv): synthetic data, labelling, training, ONNX export
