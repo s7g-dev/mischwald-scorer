@@ -4,6 +4,7 @@ import { it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, parse } from 'node:path';
+import * as ort from 'onnxruntime-web/wasm';
 import { PNG } from 'pngjs';
 import { loadOpenCV } from '../src/cv/opencv';
 import { findCardQuads } from '../src/cv/detect';
@@ -14,6 +15,9 @@ import { detectParts, loadModels } from '../src/ml/models';
 import { CARDS } from '../src/cards/catalog';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+// With several threads onnxruntime fetches its worker script from a file:// URL, which Node cannot do. Timings are single-threaded.
+ort.env.wasm.numThreads = 1;
+
 const FIX = 'resources/fixtures';
 const FPS = Number(process.env.CV_EVAL_FPS ?? 2);
 const MODELS = process.env.CV_EVAL_MODELS ?? 'public/models';
