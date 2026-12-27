@@ -36,14 +36,17 @@ function toTensor(img: ImageData): ort.Tensor {
   return new ort.Tensor('float32', out, [1, 3, h, w]);
 }
 
-/** Resize keeping the aspect ratio and pad with grey to size×size (ultralytics letterbox). */
+/**
+ * Resize keeping the aspect ratio and pad with grey to size×size (ultralytics letterbox).
+ * Shrinks by area averaging: linear skips pixels beyond 2×, aliasing print patterns so parts go undetected.
+ */
 function letterbox(cv: any, img: ImageData, size: number) {
   const scale = Math.min(size / img.width, size / img.height);
   const w = Math.round(img.width * scale), h = Math.round(img.height * scale);
   const padX = Math.floor((size - w) / 2), padY = Math.floor((size - h) / 2);
   const src = cv.matFromImageData(img), small = new cv.Mat(), out = new cv.Mat();
   try {
-    cv.resize(src, small, new cv.Size(w, h), 0, 0, cv.INTER_LINEAR);
+    cv.resize(src, small, new cv.Size(w, h), 0, 0, scale < 1 ? cv.INTER_AREA : cv.INTER_LINEAR);
     cv.copyMakeBorder(small, out, padY, size - h - padY, padX, size - w - padX, cv.BORDER_CONSTANT, new cv.Scalar(114, 114, 114, 255));
     const data = new Uint8ClampedArray(out.data);
     return { img: { data, width: size, height: size } as ImageData, scale, padX, padY };

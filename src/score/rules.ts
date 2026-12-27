@@ -1,5 +1,5 @@
 import { BY_SLUG } from '../cards/catalog';
-import type { Card, ForestTree, Slot } from '../forest/compose';
+import { OPPOSITE, type Card, type ForestTree, type Slot } from '../forest/compose';
 import type { Inputs, Points } from './score';
 
 /** One scored card: a tree card (no slot) or a visible half. */
@@ -11,7 +11,6 @@ type Rule = (c: Ctx) => Result;
 type Pred = (e: Entry) => boolean;
 
 export const SLOTS: Slot[] = ['top', 'bottom', 'left', 'right'];
-const OPPOSITE: Record<Slot, Slot> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 const BUTTERFLIES = [0, 3, 6, 12, 20, 35, 55, 80];
 
 const count = (c: Ctx, f: Pred) => c.all.filter(f).length;

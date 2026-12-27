@@ -13,6 +13,7 @@ import { normalize } from '../src/cards/match';
 import { assignLines, readCard } from '../src/identify';
 import { detectParts, loadModels } from '../src/ml/models';
 import { CARDS } from '../src/cards/catalog';
+import { compose } from '../src/forest/compose';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // With several threads onnxruntime fetches its worker script from a file:// URL, which Node cannot do. Timings are single-threaded.
@@ -73,8 +74,21 @@ function drawDebug(cv: any, img: ImageData, items: { q: { x: number; y: number }
   dst.delete();
 }
 
-type Stat = { name: string; frames: number; quads: number; expected: number; cardHit: number; cardTot: number; falseQ: number; nameTp: number; nameFound: number; nameExp: number; detMs: number; ocrMs: number };
-const zero = (name: string): Stat => ({ name, frames: 0, quads: 0, expected: 0, cardHit: 0, cardTot: 0, falseQ: 0, nameTp: 0, nameFound: 0, nameExp: 0, detMs: 0, ocrMs: 0 });
+type Stat = { name: string; frames: number; quads: number; expected: number; cardHit: number; cardTot: number; attached: number; falseQ: number; nameTp: number; nameFound: number; nameExp: number; detMs: number; ocrMs: number };
+const zero = (name: string): Stat => ({ name, frames: 0, quads: 0, expected: 0, cardHit: 0, cardTot: 0, attached: 0, falseQ: 0, nameTp: 0, nameFound: 0, nameExp: 0, detMs: 0, ocrMs: 0 });
+
+// Expected cards that can each get a detected part of their own (maximum matching by augmenting paths).
+function matched(cards: string[][], names: string[][]): number {
+  const owner: number[] = [];
+  const claim = (c: number, seen: Set<number>): boolean => names.some((n, i) => {
+    if (seen.has(i) || !n.some((x) => cards[c].includes(x))) return false;
+    seen.add(i);
+    if (owner[i] !== undefined && !claim(owner[i], seen)) return false;
+    owner[i] = c;
+    return true;
+  });
+  return cards.filter((_, c) => claim(c, new Set())).length;
+}
 
 it('cv eval', async () => {
   const cv = await loadOpenCV();
@@ -99,6 +113,7 @@ it('cv eval', async () => {
         st.ocrMs += timing.classifyMs;
         quads = parts.map((p) => p.quad);
         names = parts.map((p) => (p.species ? [nameOf(p.species)] : []));
+        for (const t of compose(parts)) st.attached += t.top.length + t.bottom.length + t.left.length + t.right.length;
       } else {
         let t = performance.now();
         const q = findCardQuads(cv, img);
@@ -124,7 +139,7 @@ it('cv eval', async () => {
       st.frames++; st.quads += quads.length; st.expected += fx.cards.length;
       if (OCR) {
         st.cardTot += fx.cards.length;
-        st.cardHit += fx.cards.filter((c) => names.some((n) => n.some((x) => c.includes(x)))).length;
+        st.cardHit += matched(fx.cards, names);
         st.falseQ += ok.filter((o) => !o).length;
         st.nameFound += found.size; st.nameExp += expNames.size;
         st.nameTp += [...found].filter((x) => expNames.has(x)).length;
@@ -136,7 +151,7 @@ it('cv eval', async () => {
   for (const s of all) for (const k of Object.keys(total) as (keyof Stat)[]) if (k !== 'name') (total[k] as number) += s[k] as number;
   const f = (a: number, b: number) => (b ? (a / b).toFixed(2) : '-');
   const rows = [...all, total].map((s) => ({
-    fixture: s.name.slice(0, 30), frames: s.frames, 'quads/fr': f(s.quads, s.frames), 'expected': f(s.expected, s.frames),
+    fixture: s.name.slice(0, 30), frames: s.frames, 'quads/fr': f(s.quads, s.frames), 'expected': f(s.expected, s.frames), 'attached/fr': ML ? f(s.attached, s.frames) : '-',
     'card recall': OCR ? f(s.cardHit, s.cardTot) : '-', 'false q/fr': OCR ? f(s.falseQ, s.frames) : '-',
     'name recall': OCR ? f(s.nameTp, s.nameExp) : '-', 'name prec': OCR ? f(s.nameTp, s.nameFound) : '-',
     'detect ms': (s.detMs / s.frames).toFixed(0), [ML ? 'classify ms' : 'ocr ms']: OCR ? (s.ocrMs / s.frames).toFixed(0) : '-',

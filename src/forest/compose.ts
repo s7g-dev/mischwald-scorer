@@ -18,6 +18,9 @@ const MIN_CONF = 0.6;
 // Centre of each visible half in the tree's own frame (tree spans -0.5..0.5 on both axes): half a card width/height beyond the edge.
 const EXPECTED: Record<Slot, Point> = { top: { x: 0, y: -0.75 }, bottom: { x: 0, y: 0.75 }, left: { x: -0.75, y: 0 }, right: { x: 0.75, y: 0 } };
 const MAX_DIST = 0.35;
+// Cards sharing a slot lie in a row outward, each showing one half.
+const STEP = 0.5;
+export const OPPOSITE: Record<Slot, Slot> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 const centre = (q: Quad): Point => ({ x: (q[0].x + q[1].x + q[2].x + q[3].x) / 4, y: (q[0].y + q[1].y + q[2].y + q[3].y) / 4 });
 
@@ -31,11 +34,16 @@ function local(tree: Quad, p: Point): Point {
   return { x: (dx * ey.y - dy * ey.x) / det, y: (ex.x * dy - ex.y * dx) / det };
 }
 
-/** Assign every half to the tree whose matching edge it lies against. Halves that fit no tree are dropped. */
+/**
+ * Assign every half to the tree whose matching edge it lies against, then grow each slot outward with leftover halves of the
+ * same species as its outermost card. Such a half may be detected as the opposite kind; its `kind` is then corrected on the
+ * input part itself, so callers can still find it by identity. Halves that fit nowhere are dropped.
+ */
 export function compose(parts: Part[]): Tree[] {
   const trees: Tree[] = parts
     .filter((p) => p.kind === 'tree' || p.kind === 'sapling')
     .map((tree) => ({ tree, top: [], bottom: [], left: [], right: [] }));
+  const loose: Part[] = [];
   for (const half of parts) {
     if (half.kind === 'tree' || half.kind === 'sapling') continue;
     let best: Tree | undefined, bestD = MAX_DIST;
@@ -44,7 +52,31 @@ export function compose(parts: Part[]): Tree[] {
       const d = Math.hypot(p.x - e.x, p.y - e.y);
       if (d < bestD) [best, bestD] = [t, d];
     }
-    best?.[half.kind].push(half);
+    if (best) best[half.kind].push(half);
+    else loose.push(half);
+  }
+  for (;;) {
+    let next: { t: Tree; slot: Slot; half: Part; rank: number } | undefined;
+    for (const t of trees)
+      for (const slot of Object.keys(EXPECTED) as Slot[]) {
+        const sx = Math.sign(EXPECTED[slot].x), sy = Math.sign(EXPECTED[slot].y);
+        const at = (h: Part) => local(t.tree.quad, centre(h.quad));
+        const out = (h: Part) => at(h).x * sx + at(h).y * sy;
+        const end = [...t[slot]].sort((a, b) => out(b) - out(a))[0];
+        if (!end?.species) continue;
+        const e = at(end);
+        for (const half of loose) {
+          if (half.species !== end.species || (half.kind !== slot && half.kind !== OPPOSITE[slot])) continue;
+          const p = at(half);
+          const d = Math.hypot(p.x - e.x - sx * STEP, p.y - e.y - sy * STEP);
+          const rank = half.kind === slot ? d : d + 1; // any fitting half of the right kind beats an opposite one
+          if (d < MAX_DIST && (!next || rank < next.rank)) next = { t, slot, half, rank };
+        }
+      }
+    if (!next) break;
+    next.half.kind = next.slot;
+    next.t[next.slot].push(next.half);
+    loose.splice(loose.indexOf(next.half), 1);
   }
   return trees;
 }

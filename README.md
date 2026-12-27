@@ -48,7 +48,7 @@ Environment variables:
 - `CV_EVAL_MODELS`: model folder (default `public/models`).
 - `CV_EVAL_OCR=0`: OCR baseline with detection only.
 
-Metrics: *card recall* is the share of expected cards with a detected part naming one of their species. *False q/fr* counts detected parts per frame that name no expected species, or no species at all.
+Metrics: *card recall* is the share of expected cards with a detected part naming one of their species; each part counts for one card only, so three Feldhasen need three detections. *Attached/fr* is the number of halves per frame that `compose` puts on a tree (ml pipeline only). *False q/fr* counts detected parts per frame that name no expected species, or no species at all.
 
 ## Repository layout
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compose, confident, mainTree, toForestTree, type Part, type PartKind } from '../src/forest/compose';
+import { score } from '../src/score/score';
 import type { Quad } from '../src/types';
 
 const W = 64, H = 100; // card size in px
@@ -38,6 +39,51 @@ describe('compose', () => {
     const [t] = compose(parts.map((p) => ({ ...p, quad: rotate(p.quad, 30) })));
     expect(t.bottom).toHaveLength(2);
     expect(t.top).toHaveLength(0); // far away from any tree: dropped
+  });
+
+  // Right slot of a tree at x = 0: n-th half outward.
+  const hare = (n: number, kind: PartKind = 'right', species = 'feldhase'): Part => ({ kind, species, quad: rect(W + (n * W) / 2, 0, W / 2, H) });
+
+  it('grows a slot outward and corrects a half detected as the opposite kind', () => {
+    const parts = [...forestTree(0, []), hare(2), hare(1, 'left'), hare(0)];
+    const [t] = compose(parts);
+    expect(t.right).toEqual([parts[3], parts[2], parts[1]]);
+    expect(t.right.map((p) => p.kind)).toEqual(['right', 'right', 'right']);
+    expect(t.left).toHaveLength(0);
+  });
+
+  it('grows a slot on a rotated photo', () => {
+    const [t] = compose([...forestTree(0, []), hare(0), hare(1), hare(2)].map((p) => ({ ...p, quad: rotate(p.quad, 30) })));
+    expect(t.right).toHaveLength(3);
+  });
+
+  it('leaves a neighbouring tree its own half next to a stack', () => {
+    const own: Part = { kind: 'left', species: 'feldhase', quad: rect(2.5 * W, 0, W / 2, H) };
+    const [a, b] = compose([...forestTree(0, []), ...forestTree(3 * W, []), hare(0), hare(1), hare(2), own]);
+    expect([a.right.length, b.left]).toEqual([3, [own]]);
+  });
+
+  it('does not attach a different species further out', () => {
+    const [t] = compose([...forestTree(0, []), hare(0), hare(1, 'right', 'igel')]);
+    expect(names(t.right)).toEqual(['feldhase']);
+  });
+
+  it('scores a real photo with three hares in one slot', () => {
+    const part = (kind: PartKind, species: string, symbol: string, ...q: number[][]): Part =>
+      ({ kind, species, symbol, quad: q.map(([x, y]) => ({ x, y })) as Quad });
+    const [t] = compose([
+      part('top', 'kaisermantel', 'eiche', [671, 531], [941, 522], [942, 738], [666, 748]),
+      part('tree', 'tanne', 'tanne', [663, 749], [946, 733], [973, 1171], [690, 1186]),
+      part('bottom', 'hirschkaefer', 'ahorn', [680, 1187], [961, 1163], [977, 1381], [689, 1407]),
+      part('left', 'mopsfledermaus', 'kastanie', [525, 747], [666, 747], [677, 1181], [533, 1178]),
+      part('right', 'feldhase', 'ahorn', [955, 735], [1089, 735], [1096, 1162], [960, 1163]),
+      part('left', 'feldhase', 'tanne', [1092, 736], [1224, 735], [1231, 1159], [1099, 1161]),
+      part('right', 'feldhase', 'ahorn', [1222, 733], [1355, 731], [1370, 1154], [1236, 1155]),
+    ]);
+    expect([t.top.length, t.bottom.length, t.left.length, t.right.length]).toEqual([1, 1, 1, 3]);
+    const [s] = score([toForestTree(t)], { cave: 0, mostLinden: false, mostTrees: false }).trees;
+    expect(s.right.map((p) => p.points)).toEqual([3, 3, 3]);
+    expect(s.tree.points).toBe(12);
   });
 
   it('picks the tree closest to the frame centre', () => {
