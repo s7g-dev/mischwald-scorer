@@ -1,4 +1,5 @@
 import { CARDS } from './cards/catalog';
+import type { ForestScore, Inputs } from './score/score';
 import type { Card, ForestTree, Part, PartKind, Slot, Tree } from './forest/compose';
 
 export const debug = new URLSearchParams(location.search).get('debug') === 'true';
@@ -50,16 +51,39 @@ export function confirmAdd() {
   return true;
 }
 
-/** The forest drawer: one row per tree with a remove button, and "Neues Spiel". */
-export function renderForest(forest: ForestTree[], onRemove: (i: number) => void, onReset: () => void) {
+const cave = $<HTMLInputElement>('in-cave'), linde = $<HTMLInputElement>('in-linde'), bunt = $<HTMLInputElement>('in-bunt');
+
+/** Wires the inputs once; they are never rebuilt, so typing keeps its focus. */
+export function bindInputs(inputs: Inputs, onChange: () => void) {
+  cave.oninput = () => { inputs.cave = Math.max(0, Math.floor(Number(cave.value)) || 0); onChange(); };
+  linde.onchange = () => { inputs.mostLinden = linde.checked; onChange(); };
+  bunt.onchange = () => { inputs.mostTrees = bunt.checked; onChange(); };
+}
+
+/** The forest drawer: score summary, inputs, one row per tree with points per card and a remove button, and "Neues Spiel". */
+export function renderForest(forest: ForestTree[], sc: ForestScore, inputs: Inputs, onRemove: (i: number) => void, onReset: () => void) {
   const summary = $('forest').querySelector('summary')!;
-  summary.replaceChildren(el('span', 'when-closed', 'Dein Wald anzeigen'), el('span', 'when-open', 'Wald schließen'), el('span', 'pill', String(forest.length)));
+  summary.replaceChildren(
+    el('span', 'when-closed', 'Dein Wald anzeigen'), el('span', 'when-open', 'Wald schließen'),
+    el('span', 'pill', String(forest.length)), el('span', 'pill', `${sc.total} Punkte`),
+    ...(sc.saplings ? [el('span', 'pill', `${sc.saplings} Sprösslinge`)] : []),
+  );
+  if (document.activeElement !== cave) cave.value = String(inputs.cave);
+  linde.checked = inputs.mostLinden;
+  bunt.checked = inputs.mostTrees;
+  $('lb-linde').hidden = !sc.needs.linde;
+  $('lb-bunt').hidden = !sc.needs.buntspecht;
   $('forest-list').replaceChildren(
     ...(forest.length ? forest.map((t, i) => {
       const li = el('li', '');
       const info = el('div', 'info');
-      const filled = sides(t).filter(([, v]) => v).map(([de, v]) => `${de}: ${v}`);
-      info.append(el('strong', '', `${i + 1}. ${nameOf(t.tree)}`), el('div', 'sub', filled.join(' · ') || 'ohne Karten'));
+      const ts = sc.trees[i];
+      const head = el('strong', '', `${i + 1}. ${nameOf(t.tree)} · ${ts.total} Punkte`);
+      info.append(head);
+      const own = ts.tree;
+      if (own.points || own.reason) info.append(pts(`Baum ${own.points}`, own.reason));
+      for (const [slot, de] of SLOTS) t[slot].forEach((c, k) => info.append(pts(`${de}: ${nameOf(c)} ${ts[slot][k].points}`, ts[slot][k].reason)));
+      if (!SLOTS.some(([slot]) => t[slot].length)) info.append(el('div', 'sub', 'ohne Karten'));
       li.append(info, Object.assign(el('button', 'rm', 'Entfernen'), { onclick: () => onRemove(i) }));
       return li;
     }) : [el('li', 'empty-note', 'Noch keine Bäume – scanne deinen ersten Baum.')]),
@@ -67,6 +91,12 @@ export function renderForest(forest: ForestTree[], onRemove: (i: number) => void
   const reset = $<HTMLButtonElement>('reset');
   reset.hidden = !forest.length;
   reset.onclick = () => confirm('Neues Spiel starten? Alle Bäume werden gelöscht.') && onReset();
+}
+
+function pts(text: string, reason: string) {
+  const d = el('div', 'sub', text);
+  if (reason) d.append(el('small', 'why', ` ${reason}`));
+  return d;
 }
 
 export function renderParts(parts: Part[]) {

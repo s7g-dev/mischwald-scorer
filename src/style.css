@@ -48,6 +48,12 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--paper); o
 #forest ul { list-style: none; margin: 4px 0 0; padding: 0 12px; max-height: 40vh; overflow-y: auto; }
 #forest li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--bark); }
 #forest .info strong { font: 600 17px var(--serif); }
+#inputs { display: flex; flex-direction: column; gap: 6px; margin: 8px 12px 0; font-size: 15px; }
+#inputs label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
+#inputs label[hidden] { display: none; }
+#inputs input[type=number] { width: 4.5em; min-height: 36px; padding: 0 8px; border: 1px solid var(--bark); border-radius: 8px; background: var(--walnut-dark); color: var(--paper); font: inherit; }
+#inputs input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--moss); }
+.why { opacity: .7; font-style: italic; }
 .sub { color: var(--wood-muted); font-size: 14px; }
 .empty-note { color: var(--wood-muted); font-size: 15px; }
 .rm, #reset { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--wood-muted); font: inherit; font-size: 15px; text-decoration: underline; }

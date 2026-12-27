@@ -9,7 +9,7 @@ Read `README.md` first, and `ml/README.md` for anything in `ml/`.
 - Current focus: base game. Expansions are already in `docs/cards/`, but not trained yet.
 
 ## Sources of truth
-- `docs/cards/*.md`: one file per species; its YAML frontmatter defines name, slug, set, kind, slots and scoring. The app (`src/cards/catalog.ts`) and the ML pipeline (`ml/mischwald_ml/common.py`) both read it. Don't copy card data elsewhere.
+- `docs/cards/*.md`: one file per species; its YAML frontmatter defines name, slug, set, kind, types and slots. Base-game scoring rules live in `src/score/rules.ts` (expansion cards still carry a `scoring:` block). The app (`src/cards/catalog.ts`) and the ML pipeline (`ml/mischwald_ml/common.py`) both read it. Don't copy card data elsewhere.
 - Part classes: `PARTS` in `ml/mischwald_ml/common.py` and `src/forest/compose.ts`, in the same order. Change both together.
 - Model I/O: the app (`src/ml/models.ts`) must preprocess exactly like training. Detector: ultralytics letterbox to `imgsz` (grey 114 padding), RGB in [0, 1]. Classifiers: the part quad warped to `CLS_SIZE`×`CLS_SIZE` (224), RGB in [0, 1]. Class names come from `public/models/*.json`, written by `mwml train`.
 - Dev and preview servers send COOP/COEP headers so onnxruntime can use threads; a production host must send them too.

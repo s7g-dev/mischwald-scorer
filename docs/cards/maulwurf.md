@@ -9,8 +9,6 @@ extra_copies: {}
 cost: 2
 types: [pfotentier]
 tree_symbol: per_copy
-scoring:
-  kind: none
 needs_user_input: false
 source: "Anhang S. 16"
 verify: []

@@ -18,7 +18,13 @@
     </main>
     <footer id="dock">
       <button id="add" disabled>Kein Baum erkannt</button>
-      <details id="forest"><summary></summary><ul id="forest-list"></ul><button id="reset">Neues Spiel</button></details>
+      <details id="forest"><summary></summary>
+        <div id="inputs">
+          <label>Höhle (Karten) <input id="in-cave" type="number" min="0" inputmode="numeric"></label>
+          <label id="lb-linde"><input id="in-linde" type="checkbox"> Meiste Linden (Gleichstand zählt)</label>
+          <label id="lb-bunt"><input id="in-bunt" type="checkbox"> Meiste Bäume (Gleichstand zählt)</label>
+        </div>
+        <ul id="forest-list"></ul><button id="reset">Neues Spiel</button></details>
     </footer>
     <div id="debug-list"></div>
     <script type="module" src="/src/main.ts"></script>

@@ -7,7 +7,7 @@ Everything the app needs to know about the game, extracted from `resources/` (ba
 | [game/rules.md](game/rules.md) | rules relevant to final scoring, forest structure, the 85-point worked example, German glossary |
 | [game/symbols.md](game/symbols.md) | type icons, tree symbols (colors, shapes), set markers |
 | [game/card-anatomy.md](game/card-anatomy.md) | where cost, tree symbol, type icons, name and text sit on each card layout, and what stays visible in play |
-| [game/scoring.md](game/scoring.md) | card frontmatter schema, forest model, selectors, rule kinds, modifiers (Holzbiene, saplings, shrubs) |
+| [game/scoring.md](game/scoring.md) | card frontmatter schema, forest model, selectors, rule kinds, modifiers (Holzbiene, saplings, shrubs). Base scoring is implemented in `src/score/rules.ts` |
 | [cards/](cards/) | one file per species (108). YAML frontmatter = formal definition, body = notes |
 
 ## Coverage
@@ -19,7 +19,7 @@ Using the card files later: parse the frontmatter of `cards/*.md` into `cards.js
 ## How the app should use this
 1. **Detect** every stand (tree, sapling, shrub) and every visible half, with its slot. See card-anatomy.md.
 2. **Identify** the species (name bar OCR, then the illustration) and read each tree symbol from its ribbon.
-3. **Build** the forest model from scoring.md and evaluate each card's `scoring` rule.
+3. **Build** the forest model from scoring.md and evaluate each card's rule (`src/score/rules.ts` for the base game).
 4. **Ask** the user for what a photo cannot show: the cave card count, and the Linde and Buntspecht majorities.
 
 ## Open questions (need physical cards)

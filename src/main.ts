@@ -4,7 +4,8 @@ import { startCamera } from './camera';
 import { loadOpenCV } from './cv/opencv';
 import { compose, confident, mainTree, toForestTree, type ForestTree, type Tree } from './forest/compose';
 import { detectParts, loadModels, type Timing } from './ml/models';
-import { confirmAdd, debug, drawParts, renderForest, renderParts, renderTree, setAdd, setError, setStatus } from './ui';
+import { score, type Inputs } from './score/score';
+import { bindInputs, confirmAdd, debug, drawParts, renderForest, renderParts, renderTree, setAdd, setError, setStatus } from './ui';
 
 // iOS WebKit cannot allocate the shared memory of multi-threaded wasm ("RangeError: Out of memory" in initWasm).
 // iPadOS reports itself as a Mac with touch.
@@ -13,6 +14,7 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigato
 
 const video = document.getElementById('video') as HTMLVideoElement;
 const forest: ForestTree[] = [];
+const inputs: Inputs = { cave: 0, mostLinden: false, mostTrees: false };
 const HOLD_MS = 1000; // keep the last confident tree so the button doesn't flicker
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
@@ -35,7 +37,8 @@ async function main() {
     return;
   }
   setStatus('');
-  const refresh = () => renderForest(forest, (i) => { forest.splice(i, 1); refresh(); }, () => { forest.length = 0; refresh(); });
+  const refresh = () => renderForest(forest, score(forest, inputs), inputs, (i) => { forest.splice(i, 1); refresh(); }, () => { forest.length = 0; Object.assign(inputs, { cave: 0, mostLinden: false, mostTrees: false }); refresh(); });
+  bindInputs(inputs, refresh);
   refresh();
   let lastReady: Tree | undefined, readyAt = 0;
   document.getElementById('add')!.onclick = () => {

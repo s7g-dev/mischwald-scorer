@@ -1,6 +1,8 @@
 # Scoring model
 
-This file defines the format of every `docs/cards/*.md` file and how its `scoring` block is evaluated. The goal is that a future `cards.json` can be produced straight from the card frontmatter, and a scoring engine only needs to implement the rule kinds below.
+This file defines the format of every `docs/cards/*.md` file and the semantics of the scoring rules.
+
+**Base-game scoring lives in code**: `src/score/rules.ts` has one rule per species slug, `src/score/score.ts` evaluates a forest. The base card files no longer carry a `scoring:` block. Expansion cards still do, as a formal description for when their rules are ported to code. The selectors and rule kinds below document the semantics both use.
 
 ## Card frontmatter schema
 ```yaml
@@ -16,7 +18,7 @@ types: [pfotentier]         # type icons, see symbols.md
 tree_symbol: per_copy       # trees: their own symbol id; split: per_copy (read at scan time); shrubs: none
                             # {options: [...]}: each copy shows one of these (Reh, Gämse)
                             # {symbols: [...]}: the card prints these symbols for its own rule (Elch, Wisent)
-scoring: {kind: ...}        # see "Rule kinds"
+scoring: {kind: ...}        # expansion cards only, see "Rule kinds"
 needs_user_input: false     # true if the score depends on something not in the photo
 source: Anhang S. 9
 verify: []                  # fields that come from game knowledge, not from the sources
