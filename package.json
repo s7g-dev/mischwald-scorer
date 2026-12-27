@@ -6,9 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "preview": "pnpm run build && wrangler dev",
     "test": "vitest run",
-    "cv:eval": "vitest run --config eval/vitest.config.ts"
+    "cv:eval": "vitest run --config eval/vitest.config.ts",
+    "deploy": "pnpm run build && wrangler deploy"
   },
   "keywords": [],
   "author": "",
@@ -23,12 +24,14 @@
   "packageManager": "pnpm@12.31.0",
   "type": "module",
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.4",
     "@types/pngjs": "^6.0.5",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "pngjs": "^7.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
   },
   "dependencies": {
     "@techstark/opencv-js": "5.0.0-release.1",

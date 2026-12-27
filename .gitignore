@@ -8,3 +8,10 @@ ml/.venv/
 __pycache__/
 .pytest_cache/
 .vscode/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
