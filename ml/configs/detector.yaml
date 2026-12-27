@@ -1,0 +1,10 @@
+# Ultralytics train arguments for the part detector (https://docs.ultralytics.com/modes/train/#train-settings).
+model: yolo26n-pose.pt   # pretrained start; downloaded once into resources/ml/weights
+epochs: 100
+patience: 20             # stop early when val stops improving
+imgsz: 640
+batch: 16
+device: mps              # Apple GPU; use 0 for an NVIDIA GPU, cpu as fallback
+fliplr: 0.0              # a mirrored left half would look like a right half
+degrees: 0.0             # rotation is already in the synthetic data
+mosaic: 0.5

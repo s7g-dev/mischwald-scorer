@@ -1,0 +1,13 @@
+import { defineConfig } from 'vitest/config';
+import basicSsl from '@vitejs/plugin-basic-ssl';
+
+// Cross-origin isolation lets onnxruntime use several threads. A production host must send the same headers.
+const headers = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' };
+
+export default defineConfig({
+  plugins: [basicSsl()],
+  server: { host: true, headers },
+  preview: { headers },
+  build: { chunkSizeWarningLimit: 15000 }, // opencv.js is ~10 MB
+  test: { environment: 'node', include: ['tests/**/*.test.ts'] },
+});

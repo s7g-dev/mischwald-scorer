@@ -1,0 +1,8 @@
+# Ultralytics train arguments for the symbol classifier (input: one part warped to 224x224).
+model: yolo26n-cls.pt
+epochs: 30
+patience: 10
+imgsz: 224
+batch: 64
+device: mps
+fliplr: 0.0              # mirrored text and symbols do not occur

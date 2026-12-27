@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "cv:eval": "vitest run --config eval/vitest.config.ts"
   },
   "keywords": [],
   "author": "",
@@ -17,5 +21,19 @@
     }
   },
   "packageManager": "pnpm@12.31.0",
-  "type": "module"
+  "type": "module",
+  "devDependencies": {
+    "@types/pngjs": "^6.0.5",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "pngjs": "^7.0.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@techstark/opencv-js": "5.0.0-release.1",
+    "@tesseract.js-data/deu": "^1.0.0",
+    "onnxruntime-web": "^1.31.1",
+    "tesseract.js": "^7.0.0"
+  }
 }

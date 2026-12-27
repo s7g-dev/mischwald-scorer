@@ -1,6 +1,6 @@
 # Mischwald scorer: game knowledge
 
-Everything the app needs to know about the game, extracted from `resources/` (base rules PDF, appendix PDF, card photos). No app code yet. The next step is a buildable web app that detects cards.
+Everything the app needs to know about the game, extracted from `resources/` (base rules PDF, appendix PDF, card photos). The app and the ML pipeline read `cards/*.md` directly.
 
 | File | What it holds |
 |---|---|

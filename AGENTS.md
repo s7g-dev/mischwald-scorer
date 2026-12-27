@@ -1,0 +1,30 @@
+# Notes for coding agents
+
+Read `README.md` first, and `ml/README.md` for anything in `ml/`.
+
+## Goal and scope
+- A client-only web app: no server, no network calls at runtime. OpenCV and the onnxruntime wasm are bundled by Vite; the models are served from `public/models/`.
+- The player scans **one tree at a time**: a tree card or sapling with the halves attached on top, bottom, left and right. The app adds trees to a forest list on an explicit tap, because two identical trees are allowed.
+- **Detection and scoring are separate.** The detector and classifiers only report parts (tree, sapling, top, bottom, left, right), their corners, species and tree symbol. `src/forest/compose.ts` builds trees from parts. Scoring will be its own module working on that structure. Never put scoring logic into the models or the detection code.
+- Current focus: base game. Expansions are already in `docs/cards/`, but not trained yet.
+
+## Sources of truth
+- `docs/cards/*.md`: one file per species; its YAML frontmatter defines name, slug, set, kind, slots and scoring. The app (`src/cards/catalog.ts`) and the ML pipeline (`ml/mischwald_ml/common.py`) both read it. Don't copy card data elsewhere.
+- Part classes: `PARTS` in `ml/mischwald_ml/common.py` and `src/forest/compose.ts`, in the same order. Change both together.
+- Model I/O: the app (`src/ml/models.ts`) must preprocess exactly like training. Detector: ultralytics letterbox to `imgsz` (grey 114 padding), RGB in [0, 1]. Classifiers: the part quad warped to `CLS_SIZE`×`CLS_SIZE` (224), RGB in [0, 1]. Class names come from `public/models/*.json`, written by `mwml train`.
+- Dev and preview servers send COOP/COEP headers so onnxruntime can use threads; a production host must send them too.
+
+## Rules
+- The base URL (`https://localhost:5173/`) must do the full job. No test-only query parameters or app hooks. `?debug=true` only adds visual output. Verify with tests, `pnpm cv:eval` or a fake camera (headless Chrome with `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<file.mjpeg>`).
+- Never commit `resources/` (copyrighted card art, user photos and videos), `public/models/` or `eval-out/`. They are gitignored.
+- UI text is German. Code, comments and docs are English.
+- Keep it small: no framework, no new dependency for a few lines, comments only for non-obvious reasons.
+- Commit only when asked, on a branch, with semantic commit messages (`feat:`, `fix:`, `docs:`, ...).
+
+## Checks before handing back
+```sh
+pnpm test && pnpm build
+cd ml && uv run --group dev pytest -q tests     # when ml/ changed
+pnpm cv:eval                                    # when detection changed; compare eval-out/report.md before/after
+```
+Report measured results with the commands' output, not expectations.

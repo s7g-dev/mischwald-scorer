@@ -1,2 +1,10 @@
 .DS_Store
 resources/
+node_modules/
+dist/
+*.traineddata
+eval-out/
+public/models/
+ml/.venv/
+__pycache__/
+.pytest_cache/
