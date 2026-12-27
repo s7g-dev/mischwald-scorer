@@ -10,7 +10,7 @@ The app finds cards with three small models that run in the browser (ONNX):
 
 The models only report what they see. The app builds the tree composition from the corners (`src/forest/compose.ts`), and scoring is a separate later step.
 
-Training data is mostly **synthetic**: a script lays out trees with halves attached, using photos of your real cards, on random backgrounds with fingers, blur and perspective. Every label in these images is exact. **Real** labelled frames from phone videos close the gap to real cameras.
+Training data is mostly **synthetic**: a script lays out trees with halves attached, using photos of your real cards, on random backgrounds with fingers, blur and perspective. Some scenes contain stacks (2–4 Feldhasen in a left or right slot, 2 Erdkröten at the bottom), and many single-tree stacks fill the frame. Every label in these images is exact. **Real** labelled frames from phone videos close the gap to real cameras.
 
 Everything in `resources/ml/` is gitignored: the card artwork is copyrighted and the files are large. The trained models go to `public/models/`, which is committed.
 
@@ -100,7 +100,7 @@ uv run mwml check    # reports wrong slugs, halves in the wrong slot, unknown sy
 
 ### 2. Backgrounds and occluders (~30 min)
 
-- `backgrounds/`: **~100 photos** of surfaces where people play: tables (wood, white, glass, patterned), floors, tablecloths, a sofa, from different heights and in different light, **without cards**. Phone photos in any size.
+- `backgrounds/`: **~100 photos** of surfaces where people play: tables (wood, white, glass, patterned), floors, tablecloths, a sofa, from different heights and in different light, **without cards**. Phone photos in any size, but **JPG or PNG only**; other files are skipped. Convert iPhone HEIC photos with `sips -s format jpeg *.HEIC --out .` (macOS, run inside the folder); plain ffmpeg writes only one 512x512 tile of them.
 - `occluders/` (optional, improves robustness to hands): **10–30 PNGs with transparency** of hands, fingers holding something, a pen, a cup. On a Mac: open a photo in Photos or Preview, right-click the subject → "Copy Subject", paste into Preview (File → New from Clipboard) and save as PNG. Without occluders, skin-coloured ellipses are used.
 
 ### 3. Generate, train, export

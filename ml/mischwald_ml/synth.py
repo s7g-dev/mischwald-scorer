@@ -18,6 +18,9 @@ W = 0.64  # card width, in card heights (world unit)
 REF_W, REF_H = 448, 700  # reference crops are kept at this size in memory
 VIS = {"tree": (0, 0, 1, 1), "sapling": (0, 0, 1, 1), "top": (0, 0, 1, .5), "bottom": (0, .5, 1, 1), "left": (0, 0, .5, 1), "right": (.5, 0, 1, 1)}
 OFFSET = {"top": (0, -.5), "bottom": (0, .5), "left": (-.5 * W, 0), "right": (.5 * W, 0)}  # half card vs its tree: the hidden half lies under the tree
+STACKS = {"left": ("feldhase", 4), "right": ("feldhase", 4), "bottom": ("erdkroete", 2)}  # slot -> (species that can pile up there, max cards)
+STACK_P = .18  # share of scenes with a stack
+FRAMED_P = .7  # share of single-tree stack scenes framed to fill the image
 SKIN = [(160, 190, 230), (120, 160, 210), (90, 130, 190), (60, 90, 140), (185, 205, 235)]  # BGR
 
 _pools: dict = {}  # per worker: part -> [(img, species, symbol)], plus backgrounds / occluders
@@ -43,6 +46,25 @@ def apply(h, pts) -> np.ndarray:
     return cv2.perspectiveTransform(np.float32(pts).reshape(-1, 1, 2), h).reshape(-1, 2)
 
 
+def visible(part) -> list:
+    """Corners of the visible part of a card, in card coordinates (world units)."""
+    x0, y0, x1, y1 = VIS[part]
+    return [[x0 * W, y0], [x1 * W, y0], [x1 * W, y1], [x0 * W, y1]]
+
+
+BG_SUFFIXES = (".jpg", ".jpeg", ".png")
+
+
+def check_backgrounds() -> None:
+    files = [p for p in (DATA / "backgrounds").glob("*") if not p.name.startswith(".")]
+    usable = {p.stem for p in files if p.suffix.lower() in BG_SUFFIXES}
+    skipped = [p for p in files if p.suffix.lower() not in BG_SUFFIXES and p.stem not in usable]
+    if skipped:
+        print(f"warning: skipping {len(skipped)} files in {DATA / 'backgrounds'}; convert them to JPG")
+    if not usable:
+        print(f"warning: no usable backgrounds in {DATA / 'backgrounds'}; scenes get noise backgrounds only")
+
+
 def build_pools(refs: list[dict]) -> dict:
     pools = {p: [] for p in PARTS}
     for r in refs:
@@ -53,7 +75,7 @@ def build_pools(refs: list[dict]) -> dict:
             first, second = ("top", "bottom") if r["kind"] == "tb" else ("left", "right")
             pools[first].append((img, r["a"], r["a_symbol"]))
             pools[second].append((img, r["b"], r["b_symbol"]))
-    pools["bg"] = sorted(p for p in (DATA / "backgrounds").glob("*") if p.suffix.lower() in (".jpg", ".jpeg", ".png"))
+    pools["bg"] = sorted(p for p in (DATA / "backgrounds").glob("*") if p.suffix.lower() in BG_SUFFIXES)
     pools["occ"] = [cv2.imread(str(p), cv2.IMREAD_UNCHANGED) for p in sorted((DATA / "occluders").glob("*.png"))]
     pools["occ"] = [o for o in pools["occ"] if o is not None and o.shape[2] == 4]
     m = np.zeros((REF_H, REF_W), np.uint8)
@@ -68,17 +90,44 @@ def build_pools(refs: list[dict]) -> dict:
 
 def scene(rng, pools) -> list[tuple]:
     """A row of 1–3 trees around the origin. Returns placements (img, part, species, symbol, local→world) in draw order."""
-    halves, trees = [], []
-    step = 2 * W + rng.uniform(.02, .15) * W  # tree + left half + right half + gap
-    for k in range(-int(rng.integers(0, 2)), int(rng.integers(0, 2)) + 1):
-        tx = k * step
+    if not (pools["tree"] or pools["sapling"]):
+        return []
+    stackable = {slot: cards for slot, (species, _) in STACKS.items() if (cards := [c for c in pools[slot] if c[1] == species])}
+    stack = bool(stackable) and rng.random() < STACK_P
+    ks = range(-int(rng.integers(0, 2)), int(rng.integers(0, 2)) + 1)
+    if stack:
+        if rng.random() < .5:  # more single trees, the usual way to scan a stack
+            ks = range(1)
+        stack = (ks[rng.integers(len(ks))], list(stackable)[rng.integers(len(stackable))])
+    gap = rng.uniform(.02, .15) * W
+    columns = []  # per tree: (part, card, slot -> cards from the tree outwards)
+    for k in ks:
         part = "sapling" if pools["sapling"] and (not pools["tree"] or rng.random() < .1) else "tree"
-        if not pools[part]:
-            continue
-        for slot, (ox, oy) in OFFSET.items():
-            if pools[slot] and rng.random() < .65:
-                halves.append((pools[slot][rng.integers(len(pools[slot]))], slot, tx + ox, oy))
-        trees.append((pools[part][rng.integers(len(pools[part]))], part, tx, 0))
+        slots = {}
+        for slot in OFFSET:
+            if stack == (k, slot):
+                cards, n = stackable[slot], rng.integers(2, STACKS[slot][1] + 1)
+            elif pools[slot] and rng.random() < .65:
+                cards, n = pools[slot], 1
+            else:
+                continue
+            slots[slot] = [cards[rng.integers(len(cards))] for _ in range(n)]
+        columns.append((part, pools[part][rng.integers(len(pools[part]))], slots))
+
+    def reach(slots, side):  # room next to a tree; one half is reserved even if the slot is empty
+        return .5 * W * max(1, len(slots.get(side, ())))
+
+    xs = [0]
+    for (_, _, a), (_, _, b) in zip(columns, columns[1:]):
+        xs.append(xs[-1] + W + reach(a, "right") + gap + reach(b, "left"))
+    halves, trees = [], []
+    for x, (part, card, slots) in zip(xs, columns):
+        x -= xs[-ks[0]]  # the tree with k = 0 stays at the origin
+        for slot, cards in slots.items():
+            ox, oy = OFFSET[slot]
+            for i in reversed(range(len(cards))):  # outermost first: each card covers the hidden half of the next one out
+                halves.append((cards[i], slot, x + (i + 1) * ox, (i + 1) * oy))
+        trees.append((card, part, x, 0))
     out = []
     for (img, species, symbol), part, x, y in halves + trees:
         j = rng.normal(0, .012, 2)
@@ -149,8 +198,17 @@ def render(rng, pools):
     iw, ih = (960, 1280) if rng.random() < .6 else (1280, 960)
     img = background(rng, pools, iw, ih)
     placements = scene(rng, pools) if rng.random() > .05 else []  # 5% negatives
-    card_px = rng.uniform(.18, .5) * max(iw, ih)  # card height in pixels
-    a = tr(iw / 2 + rng.uniform(-.15, .15) * iw, ih / 2 + rng.uniform(-.15, .15) * ih) @ rot(np.radians(rng.uniform(-20, 20))) @ sc(card_px) @ tr(-W / 2, -.5)
+    card_px = rng.uniform(.18, .55) * max(iw, ih)  # card height in pixels
+    shift = rng.uniform(-.15, .15, 2)
+    turn = rot(np.radians(rng.uniform(-20, 20)))
+    mid = apply(turn, [W / 2, .5])[0]  # world point that lands near the image centre
+    parts = [p[1] for p in placements]
+    if parts.count("tree") + parts.count("sapling") == 1 and len(set(parts)) < len(parts) and rng.random() < FRAMED_P:
+        pts = np.vstack([apply(turn @ local, visible(part)) for _, part, _, _, local in placements])
+        lo, hi = pts.min(0), pts.max(0)
+        mid, shift = (lo + hi) / 2, shift * .2
+        card_px = rng.uniform(.75, .92) * min((iw, ih) / (hi - lo))
+    a = tr(iw / 2 + shift[0] * iw, ih / 2 + shift[1] * ih) @ sc(card_px) @ tr(*-mid) @ turn
     corners = np.float32([[0, 0], [iw, 0], [iw, ih], [0, ih]])
     p = cv2.getPerspectiveTransform(corners, corners + np.float32(rng.uniform(-.07, .07, (4, 2)) * (iw, ih)))
     m = p @ a
@@ -161,8 +219,7 @@ def render(rng, pools):
         warped = cv2.warpPerspective((card * rng.uniform(.9, 1.1)).clip(0, 255).astype(np.uint8), h, (iw, ih), flags=cv2.INTER_LINEAR)
         alpha = cv2.warpPerspective(pools["mask"], h, (iw, ih))[..., None] / 255.0
         img = (img * (1 - alpha) + warped * alpha).astype(np.uint8)
-        x0, y0, x1, y1 = VIS[part]
-        kp = apply(m @ local, [[x0 * W, y0], [x1 * W, y0], [x1 * W, y1], [x0 * W, y1]])
+        kp = apply(m @ local, visible(part))
         labels.append([part, species, symbol, kp])
     if labels and rng.random() < .6:
         occ = occlude(rng, img, [l[3] for l in labels], pools)
@@ -233,6 +290,7 @@ def synth(n: int, seed: int = 0, workers: int = 0) -> None:
     refs = references()
     if not refs:
         sys.exit(f"no labelled reference cards in {REF / 'cards.csv'}; run `uv run mwml crop` and fill it in first")
+    check_backgrounds()
     shutil.rmtree(OUT, ignore_errors=True)
     for split in ("train", "val"):
         (OUT / "det/images" / split).mkdir(parents=True)

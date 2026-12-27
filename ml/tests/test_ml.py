@@ -44,6 +44,35 @@ def test_render_labels_fit_the_image():
     assert {"tree", "top", "bottom"} <= seen
 
 
+def test_stacks_do_not_cover_visible_parts():
+    card = np.full((synth.REF_H, synth.REF_W, 3), 200, np.uint8)
+    pools = {p: [] for p in common.PARTS} | {"bg": [], "occ": [], "mask": np.full((synth.REF_H, synth.REF_W), 255, np.uint8)}
+    pools["tree"].append((card, "linde", "linde"))
+    pools["top"].append((card, "buntspecht", "eiche"))
+    for slot, species in (("left", "feldhase"), ("right", "feldhase"), ("bottom", "erdkroete")):
+        pools[slot] += [(card, species, "eiche"), (card, "other", "buche")]
+    seen = set()
+    for i in range(500):
+        placed = synth.scene(np.random.default_rng(i), pools)
+        boxes = [(q.min(0), q.max(0)) for q in (synth.apply(local, synth.visible(part)) for _, part, _, _, local in placed)]
+        for j, (lo, hi) in enumerate(boxes):
+            for lo2, hi2 in boxes[:j]:  # covers stacks and neighbouring trees alike; slack for jitter
+                assert (np.minimum(hi, hi2) - np.maximum(lo, lo2)).min() < .1
+        parts = [p[1] for p in placed]
+        if parts.count("tree") == 1:
+            for slot in synth.STACKS:
+                stack = [p for p in placed if p[1] == slot]
+                if len(stack) < 2:
+                    continue
+                seen.add((slot, len(stack)))
+                assert all(species == synth.STACKS[slot][0] for _, _, species, _, _ in stack)
+                out = [abs(local[1, 2] if slot == "bottom" else local[0, 2]) for *_, local in stack]
+                assert out == sorted(out, reverse=True)  # outermost drawn first
+    assert seen == {("left", 2), ("left", 3), ("left", 4), ("right", 2), ("right", 3), ("right", 4), ("bottom", 2)}
+    for i in range(100):  # includes framed close-ups
+        synth.render(np.random.default_rng(i), pools)
+
+
 def test_labelme_frames(tmp_path, monkeypatch):
     frames = tmp_path / "train" / "frames"
     frames.mkdir(parents=True)
@@ -54,6 +83,20 @@ def test_labelme_frames(tmp_path, monkeypatch):
     part, species, symbol, q = shapes[0]
     assert img.name == "a.jpg" and (part, species, symbol) == ("tree", "linde", "linde")
     assert q.tolist() == [[10, 10], [80, 5], [90, 210], [50, 200]]
+
+
+def test_check_backgrounds(tmp_path, monkeypatch, capsys):
+    bg = tmp_path / "backgrounds"
+    bg.mkdir()
+    monkeypatch.setattr(synth, "DATA", tmp_path)
+    (bg / "a.HEIC").touch()
+    (bg / ".DS_Store").touch()
+    synth.check_backgrounds()
+    out = capsys.readouterr().out
+    assert "skipping 1 files" in out and "no usable backgrounds" in out
+    (bg / "a.jpg").touch()  # converted copy next to the original
+    synth.check_backgrounds()
+    assert capsys.readouterr().out == ""
 
 
 def test_warp_quad_accepts_strided_corners():
