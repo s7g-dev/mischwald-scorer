@@ -8,6 +8,10 @@ export default defineConfig({
   plugins: [basicSsl()],
   server: { host: true, headers },
   preview: { headers },
-  build: { chunkSizeWarningLimit: 15000 }, // opencv.js is ~10 MB
+  build: {
+    chunkSizeWarningLimit: 15000, // opencv.js is ~10 MB
+    // onnxruntime starts its thread workers from its own file; bundled with the app they would run main.ts and hang.
+    rolldownOptions: { output: { codeSplitting: { groups: [{ name: 'ort', test: /onnxruntime-web/ }] } } },
+  },
   test: { environment: 'node', include: ['tests/**/*.test.ts'] },
 });

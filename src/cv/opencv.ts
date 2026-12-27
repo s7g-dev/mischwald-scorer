@@ -8,8 +8,7 @@ async function load(): Promise<any> {
     const { createRequire } = await import('node:module');
     m = createRequire(import.meta.url)('@techstark/opencv-js');
   } else {
-    const ns: any = await import('@techstark/opencv-js');
-    m = ns.default ?? ns;
+    m = (await import('./opencv-module')).default;
   }
   // m is an emscripten thenable that resolves to the ready runtime (resolved object itself has no `then`)
   return new Promise((resolve, reject) => {
