@@ -34,11 +34,11 @@ export function renderTree(tree: Tree | undefined) {
 const addBtn = $<HTMLButtonElement>('add');
 let flashUntil = 0, cooldownUntil = 0;
 
-/** Enables the add button for a tree that is ready; labels it with the tree's name. */
-export function setAdd(tree: Tree | undefined, inView = false) {
+/** Enables the add button when a tree is ready. */
+export function setAdd(tree: Tree | undefined) {
   addBtn.disabled = !tree;
   if (performance.now() < flashUntil) return;
-  addBtn.textContent = tree ? `${nameOf(tree.tree)} hinzufügen` : inView ? 'Wird erkannt …' : 'Kein Baum erkannt';
+  addBtn.textContent = 'Hinzufügen';
 }
 
 /** Call on a tap; false while the cooldown runs, so a double tap adds only once. */
@@ -60,12 +60,11 @@ export function bindInputs(inputs: Inputs, onChange: () => void) {
   bunt.onchange = () => { inputs.mostTrees = bunt.checked; onChange(); };
 }
 
-/** The forest drawer: score summary, inputs, one row per tree with points per card and a remove button, and "Neues Spiel". */
+/** The tree count on the "Wald" button and the forest panel: score summary, inputs, one row per tree with points per card and a remove button, and "Neues Spiel". */
 export function renderForest(forest: ForestTree[], sc: ForestScore, inputs: Inputs, onRemove: (i: number) => void, onReset: () => void) {
-  const summary = $('forest').querySelector('summary')!;
-  summary.replaceChildren(
-    el('span', 'when-closed', 'Dein Wald anzeigen'), el('span', 'when-open', 'Wald schließen'),
-    el('span', 'pill', String(forest.length)), el('span', 'pill', `${sc.total} Punkte`),
+  $('forest-count').textContent = String(forest.length);
+  $('forest-summary').replaceChildren(
+    el('span', 'pill', `${forest.length} ${forest.length === 1 ? 'Baum' : 'Bäume'}`), el('span', 'pill', `${sc.total} Punkte`),
     ...(sc.saplings ? [el('span', 'pill', `${sc.saplings} Sprösslinge`)] : []),
   );
   if (document.activeElement !== cave) cave.value = String(inputs.cave);

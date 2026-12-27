@@ -61,10 +61,11 @@ async function main() {
     }
     const trees = compose(parts);
     const current = mainTree(trees, canvas.width, canvas.height);
-    renderTree(current);
     const now = performance.now();
     if (current && confident(current)) [lastReady, readyAt] = [current, now];
-    setAdd(lastReady && now - readyAt < HOLD_MS ? lastReady : undefined, !!current);
+    const ready = lastReady && now - readyAt < HOLD_MS ? lastReady : undefined;
+    renderTree(ready ?? current); // show the tree a tap would add
+    setAdd(ready);
     if (!debug) drawParts(current ? [current.tree, ...current.top, ...current.bottom, ...current.left, ...current.right] : [], current, video);
     if (debug) {
       drawParts(parts, current, video);

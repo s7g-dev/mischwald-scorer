@@ -2,7 +2,7 @@
 
 A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It runs entirely in the browser, with no server: you scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
 
-**Status:** card detection. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Baum hinzufügen" adds a confidently detected tree to the forest (in memory, shown in a bottom drawer where trees can be removed and a new game started). It doesn't score yet.
+**Status:** card detection. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Hinzufügen" adds a confidently detected tree to the forest (in memory; "Wald" opens it as a bottom panel where trees can be removed and a new game started). It doesn't score yet.
 - Detection: ML models (a part detector and species/symbol classifiers) running in the browser with onnxruntime-web. They are trained with `ml/` and loaded from `public/models/`.
 - `src/forest/compose.ts` builds the tree composition from the detected parts.
 - The first pipeline (OpenCV outlines + Tesseract OCR) stays only as a baseline in `pnpm cv:eval`.

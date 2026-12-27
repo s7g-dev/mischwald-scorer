@@ -11,21 +11,28 @@
       <video id="video" playsinline muted></video>
       <canvas id="overlay"></canvas>
     </div>
+    <div id="actions">
+      <button id="add" disabled>Hinzufügen</button>
+      <button id="open-forest" popovertarget="forest">Wald <span id="forest-count" class="pill">0</span></button>
+    </div>
     <main id="sheet">
       <p id="status"></p>
       <p id="error" role="alert"></p>
       <section id="current"></section>
     </main>
-    <footer id="dock">
-      <button id="add" disabled>Kein Baum erkannt</button>
-      <details id="forest"><summary></summary>
-        <div id="inputs">
-          <label>Höhle (Karten) <input id="in-cave" type="number" min="0" inputmode="numeric"></label>
-          <label id="lb-linde"><input id="in-linde" type="checkbox"> Meiste Linden (Gleichstand zählt)</label>
-          <label id="lb-bunt"><input id="in-bunt" type="checkbox"> Meiste Bäume (Gleichstand zählt)</label>
-        </div>
-        <ul id="forest-list"></ul><button id="reset">Neues Spiel</button></details>
-    </footer>
+    <div id="forest" popover role="dialog" aria-label="Dein Wald">
+      <header>
+        <h2>Dein Wald</h2>
+        <div id="forest-summary"></div>
+        <button popovertarget="forest" popovertargetaction="hide">Schließen</button>
+      </header>
+      <div id="inputs">
+        <label>Höhle (Karten) <input id="in-cave" type="number" min="0" inputmode="numeric"></label>
+        <label id="lb-linde"><input id="in-linde" type="checkbox"> Meiste Linden (Gleichstand zählt)</label>
+        <label id="lb-bunt"><input id="in-bunt" type="checkbox"> Meiste Bäume (Gleichstand zählt)</label>
+      </div>
+      <ul id="forest-list"></ul><button id="reset">Neues Spiel</button>
+    </div>
     <div id="debug-list"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
