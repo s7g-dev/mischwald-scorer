@@ -54,3 +54,10 @@ def test_labelme_frames(tmp_path, monkeypatch):
     part, species, symbol, q = shapes[0]
     assert img.name == "a.jpg" and (part, species, symbol) == ("tree", "linde", "linde")
     assert q.tolist() == [[10, 10], [80, 5], [90, 210], [50, 200]]
+
+
+def test_warp_quad_accepts_strided_corners():
+    img = np.zeros((100, 100, 3), np.uint8)
+    kp = np.array([[10, 10, 1], [90, 10, 1], [90, 90, 1], [10, 90, 1]], np.float32)[:, :2]  # strided, like torch keypoints
+    assert not kp.flags["C_CONTIGUOUS"]
+    assert common.warp_quad(img, kp, 32, 32).shape == (32, 32, 3)

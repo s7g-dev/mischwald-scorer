@@ -63,7 +63,8 @@ def order_corners(pts) -> np.ndarray:
 
 def warp_quad(img: np.ndarray, quad, w: int, h: int) -> np.ndarray:
     dst = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
-    return cv2.warpPerspective(img, cv2.getPerspectiveTransform(np.float32(quad), dst), (w, h))
+    src = np.ascontiguousarray(quad, dtype=np.float32)  # OpenCV rejects strided arrays, e.g. torch keypoints
+    return cv2.warpPerspective(img, cv2.getPerspectiveTransform(src, dst), (w, h))
 
 
 def safe_name(s: str) -> str:
