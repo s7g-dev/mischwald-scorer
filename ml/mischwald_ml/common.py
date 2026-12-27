@@ -11,7 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 ML = ROOT / "ml"
 DATA = Path(os.environ.get("MISCHWALD_ML_DATA", ROOT / "resources" / "ml"))
-MODELS = ROOT / "public" / "models"
+MODELS = Path(os.environ.get("MISCHWALD_ML_MODELS", ROOT / "public" / "models"))
 SETS = ("base",)  # add "alpin", "waldrand", "entdeckungen" here to train an expansion
 
 # Detector classes, index = class id. A part is a tree card or the visible half of a split card.
