@@ -9,7 +9,7 @@ import { confirmAdd, debug, drawParts, renderForest, renderParts, renderTree, se
 // iOS WebKit cannot allocate the shared memory of multi-threaded wasm ("RangeError: Out of memory" in initWasm).
 // iPadOS reports itself as a Mac with touch.
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-if (ios) ort.env.wasm.numThreads = 1;
+// if (ios) ort.env.wasm.numThreads = 1;
 
 const video = document.getElementById('video') as HTMLVideoElement;
 const forest: ForestTree[] = [];
