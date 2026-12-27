@@ -14,31 +14,59 @@ export const setError = (s: string) => ($('error').textContent = s);
 
 const nameOf = (p: Card) => (p.kind === 'sapling' ? 'Baumsprössling' : p.species ? (NAMES.get(p.species) ?? p.species) : '?');
 
-/** The tree being scanned and what is attached to each side. */
+const el = (tag: string, className: string, text = '') => Object.assign(document.createElement(tag), { className, textContent: text });
+const sides = (t: Tree | ForestTree) => SLOTS.map(([slot, de]) => [de, t[slot].map(nameOf).join(', ')] as const);
+
+/** The tree being scanned; the four slots lie around it like the cards on the table. */
 export function renderTree(tree: Tree | undefined) {
-  $('count').textContent = tree ? nameOf(tree.tree) : 'Kein Baum im Bild';
-  $('results').replaceChildren(
-    ...(tree ? SLOTS : []).map(([slot, de]) =>
-      Object.assign(document.createElement('li'), { textContent: `${de}: ${tree![slot].map(nameOf).join(', ') || '–'}` }),
-    ),
-  );
+  if (!tree) return $('current').replaceChildren(el('p', 'hint', 'Halte einen Baum mittig vor die Kamera'));
+  const cell = (de: string, v: string) => {
+    const c = el('div', `slot slot-${de}${v ? '' : ' empty'}`);
+    c.append(el('small', '', de), v || '–');
+    return c;
+  };
+  const grid = el('div', 'cross');
+  grid.append(...sides(tree).map(([de, v]) => cell(de, v)), el('h2', 'slot-name', nameOf(tree.tree)));
+  $('current').replaceChildren(grid);
 }
 
-export const setAddEnabled = (ok: boolean) => ($<HTMLButtonElement>('add').disabled = !ok);
+const addBtn = $<HTMLButtonElement>('add');
+let flashUntil = 0, cooldownUntil = 0;
+
+/** Enables the add button for a tree that is ready; labels it with the tree's name. */
+export function setAdd(tree: Tree | undefined, inView = false) {
+  addBtn.disabled = !tree;
+  if (performance.now() < flashUntil) return;
+  addBtn.textContent = tree ? `${nameOf(tree.tree)} hinzufügen` : inView ? 'Wird erkannt …' : 'Kein Baum erkannt';
+}
+
+/** Call on a tap; false while the cooldown runs, so a double tap adds only once. */
+export function confirmAdd() {
+  const now = performance.now();
+  if (now < cooldownUntil) return false;
+  [flashUntil, cooldownUntil] = [now + 1000, now + 800];
+  addBtn.textContent = 'Hinzugefügt';
+  navigator.vibrate?.(30);
+  return true;
+}
 
 /** The forest drawer: one row per tree with a remove button, and "Neues Spiel". */
 export function renderForest(forest: ForestTree[], onRemove: (i: number) => void, onReset: () => void) {
-  $('forest').querySelector('summary')!.textContent = `Wald · ${forest.length} ${forest.length === 1 ? 'Baum' : 'Bäume'}`;
+  const summary = $('forest').querySelector('summary')!;
+  summary.replaceChildren('Dein Wald', el('span', 'pill', String(forest.length)));
   $('forest-list').replaceChildren(
-    ...forest.map((t, i) => {
-      const li = document.createElement('li');
-      const sides = SLOTS.map(([slot, de]) => `${de}: ${t[slot].map(nameOf).join(', ') || '–'}`).join(', ');
-      const rm = Object.assign(document.createElement('button'), { textContent: '×', ariaLabel: 'Baum entfernen', onclick: () => onRemove(i) });
-      li.append(`${nameOf(t.tree)} – ${sides}`, rm);
+    ...(forest.length ? forest.map((t, i) => {
+      const li = el('li', '');
+      const info = el('div', 'info');
+      const filled = sides(t).filter(([, v]) => v).map(([de, v]) => `${de}: ${v}`);
+      info.append(el('strong', '', `${i + 1}. ${nameOf(t.tree)}`), el('div', 'sub', filled.join(' · ') || 'ohne Karten'));
+      li.append(info, Object.assign(el('button', 'rm', 'Entfernen'), { onclick: () => onRemove(i) }));
       return li;
-    }),
+    }) : [el('li', 'empty-note', 'Noch keine Bäume – scanne deinen ersten Baum.')]),
   );
-  $<HTMLButtonElement>('reset').onclick = () => confirm('Neues Spiel starten? Alle Bäume werden gelöscht.') && onReset();
+  const reset = $<HTMLButtonElement>('reset');
+  reset.hidden = !forest.length;
+  reset.onclick = () => confirm('Neues Spiel starten? Alle Bäume werden gelöscht.') && onReset();
 }
 
 export function renderParts(parts: Part[]) {
@@ -72,8 +100,9 @@ export function drawParts(parts: Part[], current: Tree | undefined, video: HTMLV
   const mine = new Set(current ? [current.tree, ...SLOTS.flatMap(([slot]) => current[slot])] : []);
   octx.font = '14px system-ui';
   for (const p of parts) {
-    octx.strokeStyle = octx.fillStyle = COLORS[p.kind];
-    octx.lineWidth = mine.has(p) ? 5 : 2;
+    octx.strokeStyle = octx.fillStyle = debug ? COLORS[p.kind] : p === current?.tree ? '#a9d46a' : '#f0c987';
+    octx.lineWidth = debug ? (mine.has(p) ? 5 : 2) : p === current?.tree ? 4 : 3;
+    octx.lineJoin = 'round';
     octx.beginPath();
     p.quad.forEach((q, i) => (i ? octx.lineTo(ox + q.x * s, oy + q.y * s) : octx.moveTo(ox + q.x * s, oy + q.y * s)));
     octx.closePath();

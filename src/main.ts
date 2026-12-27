@@ -4,7 +4,7 @@ import { startCamera } from './camera';
 import { loadOpenCV } from './cv/opencv';
 import { compose, confident, mainTree, toForestTree, type ForestTree, type Tree } from './forest/compose';
 import { detectParts, loadModels, type Timing } from './ml/models';
-import { debug, drawParts, renderForest, renderParts, renderTree, setAddEnabled, setError, setStatus } from './ui';
+import { confirmAdd, debug, drawParts, renderForest, renderParts, renderTree, setAdd, setError, setStatus } from './ui';
 
 // iOS WebKit cannot allocate the shared memory of multi-threaded wasm ("RangeError: Out of memory" in initWasm).
 // iPadOS reports itself as a Mac with touch.
@@ -39,7 +39,7 @@ async function main() {
   refresh();
   let lastReady: Tree | undefined, readyAt = 0;
   document.getElementById('add')!.onclick = () => {
-    if (lastReady && performance.now() - readyAt < HOLD_MS) forest.push(toForestTree(lastReady));
+    if (lastReady && performance.now() - readyAt < HOLD_MS && confirmAdd()) forest.push(toForestTree(lastReady));
     refresh();
   };
   let last = performance.now();
@@ -61,7 +61,7 @@ async function main() {
     renderTree(current);
     const now = performance.now();
     if (current && confident(current)) [lastReady, readyAt] = [current, now];
-    setAddEnabled(!!lastReady && now - readyAt < HOLD_MS);
+    setAdd(lastReady && now - readyAt < HOLD_MS ? lastReady : undefined, !!current);
     if (!debug) drawParts(current ? [current.tree, ...current.top, ...current.bottom, ...current.left, ...current.right] : [], current, video);
     if (debug) {
       drawParts(parts, current, video);
