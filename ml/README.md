@@ -141,7 +141,7 @@ A model trained only on synthetic data is the starting point. Real labelled fram
 3. **Pre-label** with the current models: `uv run mwml prelabel`. It writes a labelme file next to every frame that has none yet. `--overwrite` redoes them after a better model.
 4. **Correct** in [labelme](https://github.com/wkentaro/labelme):
    ```sh
-   uvx --with onnxruntime labelme ../resources/ml/real/train/frames
+   uvx --python 3.13 labelme ../resources/ml/real/train/frames   # Python 3.13 gets labelme 7; 6.x (Python 3.10) crashes on macOS
    ```
    Changes are saved automatically. `D` goes to the next image, `A` to the previous one, `Ctrl+N` creates a polygon, and you drag a point to move it.
 
