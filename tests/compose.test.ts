@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compose, mainTree, type Part, type PartKind } from '../src/forest/compose';
+import { compose, confident, mainTree, toForestTree, type Part, type PartKind } from '../src/forest/compose';
 import type { Quad } from '../src/types';
 
 const W = 64, H = 100; // card size in px
@@ -43,5 +43,22 @@ describe('compose', () => {
   it('picks the tree closest to the frame centre', () => {
     const trees = compose([...forestTree(0, []), ...forestTree(300, [], 'eiche')]);
     expect(mainTree(trees, 700, 100)?.tree.species).toBe('eiche');
+  });
+
+  it('is confident when the tree card is sure, with or without halves', () => {
+    const t = (tree: Partial<Part>) => compose([{ kind: 'tree', quad: rect(0, 0, W, H), score: 0.9, speciesScore: 0.9, ...tree }])[0];
+    expect(confident(t({}))).toBe(true);
+    expect(confident(t({ score: 0.4 }))).toBe(false);
+    expect(confident(t({ speciesScore: 0.4 }))).toBe(false);
+    expect(confident(t({ kind: 'sapling', speciesScore: undefined }))).toBe(true);
+  });
+
+  it('strips geometry and scores for the forest', () => {
+    const [t] = compose([...forestTree(0, ['top']).map((p) => ({ ...p, score: 0.9, symbol: 's' }))]);
+    expect(toForestTree(t)).toEqual({
+      tree: { kind: 'tree', species: 'linde', symbol: 's' },
+      top: [{ kind: 'top', species: 'top@linde', symbol: 's' }],
+      bottom: [], left: [], right: [],
+    });
   });
 });

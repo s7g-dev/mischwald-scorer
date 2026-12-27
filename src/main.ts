@@ -2,9 +2,9 @@ import './style.css';
 import * as ort from 'onnxruntime-web/wasm';
 import { startCamera } from './camera';
 import { loadOpenCV } from './cv/opencv';
-import { compose, mainTree } from './forest/compose';
+import { compose, confident, mainTree, toForestTree, type ForestTree, type Tree } from './forest/compose';
 import { detectParts, loadModels, type Timing } from './ml/models';
-import { debug, drawParts, renderParts, renderTree, setError, setStatus } from './ui';
+import { debug, drawParts, renderForest, renderParts, renderTree, setAddEnabled, setError, setStatus } from './ui';
 
 // iOS WebKit cannot allocate the shared memory of multi-threaded wasm ("RangeError: Out of memory" in initWasm).
 // iPadOS reports itself as a Mac with touch.
@@ -12,6 +12,8 @@ const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigato
 if (ios) ort.env.wasm.numThreads = 1;
 
 const video = document.getElementById('video') as HTMLVideoElement;
+const forest: ForestTree[] = [];
+const HOLD_MS = 1000; // keep the last confident tree so the button doesn't flicker
 const canvas = document.createElement('canvas');
 const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
 
@@ -33,6 +35,13 @@ async function main() {
     return;
   }
   setStatus('');
+  const refresh = () => renderForest(forest, (i) => { forest.splice(i, 1); refresh(); }, () => { forest.length = 0; refresh(); });
+  refresh();
+  let lastReady: Tree | undefined, readyAt = 0;
+  document.getElementById('add')!.onclick = () => {
+    if (lastReady && performance.now() - readyAt < HOLD_MS) forest.push(toForestTree(lastReady));
+    refresh();
+  };
   let last = performance.now();
   // shortcut: one frame at a time, no smoothing across frames; add voting per slot if the result flickers
   for (;;) {
@@ -50,8 +59,11 @@ async function main() {
     const trees = compose(parts);
     const current = mainTree(trees, canvas.width, canvas.height);
     renderTree(current);
+    const now = performance.now();
+    if (current && confident(current)) [lastReady, readyAt] = [current, now];
+    setAddEnabled(!!lastReady && now - readyAt < HOLD_MS);
+    if (!debug) drawParts(current ? [current.tree, ...current.top, ...current.bottom, ...current.left, ...current.right] : [], current, video);
     if (debug) {
-      const now = performance.now();
       drawParts(parts, current, video);
       renderParts(parts);
       setStatus(`${(1000 / (now - last)).toFixed(1)} fps · ${parts.length} Teile · ${trees.length} Bäume · Erkennung ${timing.detectMs.toFixed(0)} ms · Klassifizierung ${timing.classifyMs.toFixed(0)} ms`);

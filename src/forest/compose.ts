@@ -9,6 +9,12 @@ export type Slot = 'top' | 'bottom' | 'left' | 'right';
 export type Part = { kind: PartKind; quad: Quad; species?: string; symbol?: string; score?: number; speciesScore?: number };
 export type Tree = { tree: Part } & Record<Slot, Part[]>;
 
+/** A part without geometry and scores: what the scoring module works on. */
+export type Card = Pick<Part, 'kind' | 'species' | 'symbol'>;
+export type ForestTree = { tree: Card } & Record<Slot, Card[]>;
+
+const MIN_CONF = 0.6;
+
 // Centre of each visible half in the tree's own frame (tree spans -0.5..0.5 on both axes): half a card width/height beyond the edge.
 const EXPECTED: Record<Slot, Point> = { top: { x: 0, y: -0.75 }, bottom: { x: 0, y: 0.75 }, left: { x: -0.75, y: 0 }, right: { x: 0.75, y: 0 } };
 const MAX_DIST = 0.35;
@@ -48,3 +54,16 @@ export function mainTree(trees: Tree[], width: number, height: number): Tree | u
   const d = (t: Tree) => Math.hypot(centre(t.tree.quad).x - width / 2, centre(t.tree.quad).y - height / 2);
   return [...trees].sort((a, b) => d(a) - d(b))[0];
 }
+
+/** The tree card itself is sure enough to add; attached halves may be missing or unsure. A sapling has no species. */
+export const confident = (t: Tree): boolean =>
+  (t.tree.score ?? 0) >= MIN_CONF && (t.tree.kind === 'sapling' || (t.tree.speciesScore ?? 0) >= MIN_CONF);
+
+const card = ({ kind, species, symbol }: Part): Card => ({ kind, species, symbol });
+export const toForestTree = (t: Tree): ForestTree => ({
+  tree: card(t.tree),
+  top: t.top.map(card),
+  bottom: t.bottom.map(card),
+  left: t.left.map(card),
+  right: t.right.map(card),
+});
