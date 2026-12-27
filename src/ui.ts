@@ -53,7 +53,7 @@ export function confirmAdd() {
 /** The forest drawer: one row per tree with a remove button, and "Neues Spiel". */
 export function renderForest(forest: ForestTree[], onRemove: (i: number) => void, onReset: () => void) {
   const summary = $('forest').querySelector('summary')!;
-  summary.replaceChildren('Dein Wald', el('span', 'pill', String(forest.length)));
+  summary.replaceChildren(el('span', 'when-closed', 'Dein Wald anzeigen'), el('span', 'when-open', 'Wald schließen'), el('span', 'pill', String(forest.length)));
   $('forest-list').replaceChildren(
     ...(forest.length ? forest.map((t, i) => {
       const li = el('li', '');

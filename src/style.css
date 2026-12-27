@@ -12,8 +12,8 @@
   --serif: ui-serif, "Iowan Old Style", Georgia, serif;
 }
 * { box-sizing: border-box; }
-/* padding keeps content clear of the closed dock: add button (~52px + margins) plus drawer handle (~56px) */
-body { margin: 0; padding-bottom: calc(160px + env(safe-area-inset-bottom)); background: var(--forest); color: var(--paper); font: 18px/1.4 system-ui, sans-serif; }
+/* padding keeps content clear of the closed dock: borders, add button and margins (~70px), drawer button (~48px), bottom gap */
+body { margin: 0; padding-top: env(safe-area-inset-top); padding-bottom: calc(124px + max(16px, env(safe-area-inset-bottom) + 12px)); background: var(--forest); color: var(--paper); font: 18px/1.4 system-ui, sans-serif; }
 button, summary { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, summary:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 #stage { position: relative; background: #000; }
@@ -35,17 +35,17 @@ button:focus-visible, summary:focus-visible { outline: 3px solid var(--paper); o
 .dbg { display: flex; gap: 10px; padding: 8px 0; border-bottom: 1px solid #2a332d; }
 .dbg canvas { width: 80px; flex: none; align-self: flex-start; }
 .dbg pre { white-space: pre-wrap; margin: 4px 0 0; font-size: 12px; }
-#dock { position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: env(safe-area-inset-bottom); border-top: 2px solid var(--bark); border-radius: 16px 16px 0 0; color: var(--paper);
+#dock { position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: max(16px, calc(env(safe-area-inset-bottom) + 12px)); border-top: 2px solid var(--bark); border-radius: 16px 16px 0 0; color: var(--paper);
   background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
 #add { display: block; width: calc(100% - 24px); min-height: 52px; margin: 12px 12px 4px; padding: 14px; border: 0; border-radius: 14px; background: var(--moss); color: var(--on-moss); font: inherit; font-weight: 700; }
 #add:active:not(:disabled) { background: var(--moss-dark); }
 #add:disabled { background: var(--walnut-dark); color: var(--wood-muted); box-shadow: inset 0 0 0 1px var(--bark); }
-#forest { max-height: 65vh; overflow: auto; }
-#forest summary { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 18px 12px 8px; font: 600 18px var(--serif); cursor: pointer; list-style: none; }
+#forest summary { display: flex; align-items: center; justify-content: center; gap: 10px; width: calc(100% - 24px); min-height: 48px; margin: 0 12px; border: 2px solid var(--bark); border-radius: 14px; color: var(--paper); font: 600 17px var(--serif); cursor: pointer; list-style: none; }
 #forest summary::-webkit-details-marker { display: none; }
-#forest summary::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--wood-muted); opacity: .6; }
+#forest summary:active { background: var(--walnut-dark); }
+#forest[open] .when-closed, #forest:not([open]) .when-open { display: none; }
 .pill { min-width: 26px; padding: 0 8px; border-radius: 999px; background: var(--walnut-dark); color: var(--paper); font: 600 14px/24px system-ui, sans-serif; text-align: center; }
-#forest ul { list-style: none; margin: 0; padding: 0 12px; }
+#forest ul { list-style: none; margin: 4px 0 0; padding: 0 12px; max-height: 40vh; overflow-y: auto; }
 #forest li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--bark); }
 #forest .info strong { font: 600 17px var(--serif); }
 .sub { color: var(--wood-muted); font-size: 14px; }
