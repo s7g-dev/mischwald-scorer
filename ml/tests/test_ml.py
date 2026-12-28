@@ -1,5 +1,6 @@
 import json
 
+import cv2
 import numpy as np
 import pytest
 
@@ -38,10 +39,41 @@ def test_render_labels_fit_the_image():
             seen.add(part)
             line = synth.yolo_line(part, kp, vis, iw, ih).split()
             assert len(line) == 5 + 12 and all(0 <= float(v) <= 1 for v in line[1:5])
-            assert (species, symbol) == {"tree": ("linde", "linde"), "top": ("buntspecht", "eiche"), "bottom": ("igel", "buche")}[part]
+            name, expected = {"tree": ("linde", "linde"), "top": ("buntspecht", "eiche"), "bottom": ("igel", "buche")}[part]
+            assert species == name and symbol in (expected, None)
             if part == "top" and (vis == 2).all():  # a fully visible top half lies above a tree (rotation <= 20°)
                 assert any(abs(t[3][:, 0].mean() - kp[:, 0].mean()) < abs(t[3][1, 0] - t[3][0, 0]) and t[3][:, 1].mean() > kp[:, 1].mean() for t in labels if t[0] == "tree")
     assert {"tree", "top", "bottom"} <= seen
+
+
+@pytest.mark.parametrize("cover, kept", [("all", False), ("half", True), ("elsewhere", True)])
+def test_hidden_symbol_is_not_trained(monkeypatch, cover, kept):
+    card = np.full((synth.REF_H, synth.REF_W, 3), 200, np.uint8)
+    pools = {p: [] for p in common.PARTS} | {"bg": [], "occ": [], "mask": np.full((synth.REF_H, synth.REF_W), 255, np.uint8)}
+    pools["tree"].append((card, "linde", "linde"))
+    x0, y0, x1, y1 = synth.SYMBOL["tree"]
+    box = {"all": (x0 - .03, y0, x1 + .03, y1 + .03), "half": ((x0 + x1) / 2, y0, x1 + .03, y1 + .03), "elsewhere": (0, .5, .5, 1)}[cover]
+
+    calls = []
+
+    def occlude(rng, img, kpts, pools):
+        calls.append(1)
+        mask = np.zeros(img.shape[:2], np.uint8)
+        for kp in kpts:
+            h = cv2.getPerspectiveTransform(np.float32([[0, 0], [1, 0], [1, 1], [0, 1]]), np.float32(kp))
+            quad = synth.apply(h, [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]])
+            cv2.fillConvexPoly(mask, np.int32(np.round(quad)), 255)
+        return mask
+
+    monkeypatch.setattr(synth, "occlude", occlude)
+    labels = []
+    for i in range(30):
+        n = len(calls)
+        _, out = synth.render(np.random.default_rng(i), pools)
+        if len(calls) > n:  # render only occludes some images
+            labels += [l for l in out if (l[4] > 0).all()]
+    assert labels
+    assert all(species == "linde" and symbol == ("linde" if kept else None) for _, species, symbol, _, _ in labels)
 
 
 def test_stacks_do_not_cover_visible_parts():

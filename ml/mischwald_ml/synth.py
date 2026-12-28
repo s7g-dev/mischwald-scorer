@@ -17,6 +17,9 @@ OUT = DATA / "synth"
 W = 0.64  # card width, in card heights (world unit)
 REF_W, REF_H = 448, 700  # reference crops are kept at this size in memory
 VIS = {"tree": (0, 0, 1, 1), "sapling": (0, 0, 1, 1), "top": (0, 0, 1, .5), "bottom": (0, .5, 1, 1), "left": (0, 0, .5, 1), "right": (.5, 0, 1, 1)}
+# tree symbol ribbon incl. circle, as x0, y0, x1, y1 fractions of the visible part (measured on the reference cards)
+SYMBOL = {"tree": (.80, 0, .93, .13), "top": (.78, 0, .92, .25), "bottom": (.78, 0, .92, .25), "left": (.70, 0, .94, .13), "right": (.62, 0, .87, .13)}
+SYMBOL_MIN = .4  # least visible share of the box; it has ~1/4 margin around the ribbon, so this is ~20% of the ribbon
 OFFSET = {"top": (0, -.5), "bottom": (0, .5), "left": (-.5 * W, 0), "right": (.5 * W, 0)}  # half card vs its tree: the hidden half lies under the tree
 STACKS = {"left": ("feldhase", 4), "right": ("feldhase", 4), "bottom": ("erdkroete", 2)}  # slot -> (species that can pile up there, max cards)
 STACK_P = .18  # share of scenes with a stack
@@ -173,6 +176,12 @@ def occlude(rng, img, kpts: list[np.ndarray], pools) -> np.ndarray:
     return mask
 
 
+def symbol_visible(occ, part, kp) -> float:
+    """Share of the part's symbol box not covered by the occluder mask."""
+    x0, y0, x1, y1 = (round(v * CLS_SIZE) for v in SYMBOL[part])
+    return float((warp_quad(occ, kp, CLS_SIZE, CLS_SIZE)[y0:y1, x0:x1] == 0).mean())
+
+
 def augment(rng, img) -> np.ndarray:
     ih, iw = img.shape[:2]
     f = img.astype(np.float32) * rng.uniform(.65, 1.25) * rng.uniform(.9, 1.1, 3) + rng.uniform(-25, 25)
@@ -194,7 +203,7 @@ def augment(rng, img) -> np.ndarray:
 
 
 def render(rng, pools):
-    """One image -> (img, labels [(part, species, symbol, kpts 4x2, vis 4)])."""
+    """One image -> (img, labels [(part, species, symbol, kpts 4x2, vis 4)]); symbol is None when hidden."""
     iw, ih = (960, 1280) if rng.random() < .6 else (1280, 960)
     img = background(rng, pools, iw, ih)
     placements = scene(rng, pools) if rng.random() > .05 else []  # 5% negatives
@@ -238,6 +247,8 @@ def render(rng, pools):
         full = (bx1 - bx0) * (by1 - by0)
         clipped = (min(bx1, iw) - max(bx0, 0)) * (min(by1, ih) - max(by0, 0))
         if min(bx1, iw) > max(bx0, 0) and min(by1, ih) > max(by0, 0) and clipped >= .4 * full:
+            if symbol and symbol_visible(occ, part, kp) < SYMBOL_MIN:
+                symbol = None
             out.append((part, species, symbol, kp, vis))
     return img, out
 

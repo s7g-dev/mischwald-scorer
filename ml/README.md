@@ -10,7 +10,7 @@ The app finds cards with three small models that run in the browser (ONNX):
 
 The models only report what they see. The app builds the tree composition from the corners (`src/forest/compose.ts`), and scoring is a separate later step.
 
-Training data is mostly **synthetic**: a script lays out trees with halves attached, using photos of your real cards, on random backgrounds with fingers, blur and perspective. Some scenes contain stacks (2–4 Feldhasen in a left or right slot, 2 Erdkröten at the bottom), and many single-tree stacks fill the frame. Every label in these images is exact. **Real** labelled frames from phone videos close the gap to real cameras.
+Training data is mostly **synthetic**: a script lays out trees with halves attached, using photos of your real cards, on random backgrounds with fingers, blur and perspective. Some scenes contain stacks (2–4 Feldhasen in a left or right slot, 2 Erdkröten at the bottom), and many single-tree stacks fill the frame. Every label in these images is exact. Parts with less than about 20% of the tree symbol visible are left out of the symbol training data (species and detector still use them). **Real** labelled frames from phone videos close the gap to real cameras.
 
 Everything in `resources/ml/` is gitignored: the card artwork is copyrighted and the files are large. The trained models go to `public/models/`, which is committed.
 
