@@ -93,4 +93,4 @@ public/        also the app icons and _headers (response headers on Cloudflare)
 
 ## Licence notes
 
-The game, its card art and its rules belong to their publisher. They are not part of this repository: `resources/` is gitignored. The code and the trained models are licensed under [AGPL-3.0](LICENSE), because the ML training uses Ultralytics YOLO (AGPL-3.0).
+The game, its card art and its rulebooks belong to their publisher. They are not part of this repository: `resources/` is gitignored. The code and the trained models are licensed under [AGPL-3.0](LICENSE), because the ML training uses Ultralytics YOLO (AGPL-3.0).
