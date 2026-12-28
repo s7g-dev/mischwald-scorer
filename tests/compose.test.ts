@@ -100,11 +100,23 @@ describe('compose', () => {
   });
 
   it('strips geometry and scores for the forest', () => {
-    const [t] = compose([...forestTree(0, ['top']).map((p) => ({ ...p, score: 0.9, symbol: 's' }))]);
+    const [t] = compose([...forestTree(0, ['top']).map((p) => ({ ...p, score: 0.9, symbol: 's', symbolScore: 0.9 }))]);
     expect(toForestTree(t)).toEqual({
-      tree: { kind: 'tree', species: 'linde', symbol: 's' },
+      tree: { kind: 'tree', species: 'linde', symbol: 'linde' },
       top: [{ kind: 'top', species: 'top@linde', symbol: 's' }],
       bottom: [], left: [], right: [],
     });
+  });
+
+  it('keeps an unsure symbol and marks it', () => {
+    const half = (symbolScore: number) =>
+      toForestTree(compose(forestTree(0, ['top']).map((p) => ({ ...p, symbol: 's', symbolScore })))[0]).top[0];
+    expect(half(0.89)).toEqual({ kind: 'top', species: 'top@linde', symbol: 's', unsure: true });
+    expect(half(0.9)).toEqual({ kind: 'top', species: 'top@linde', symbol: 's' });
+  });
+
+  it('takes the species as a tree card symbol and never marks it', () => {
+    const [t] = compose(forestTree(0, []).map((p) => ({ ...p, symbol: 'eiche', symbolScore: 0.2 })));
+    expect(toForestTree(t).tree).toEqual({ kind: 'tree', species: 'linde', symbol: 'linde' });
   });
 });

@@ -6,14 +6,15 @@ export type PartKind = (typeof PARTS)[number];
 export type Slot = 'top' | 'bottom' | 'left' | 'right';
 
 /** One detected card part: a tree/sapling card or the visible half of a split card. Quad = TL, TR, BR, BL of the upright part. */
-export type Part = { kind: PartKind; quad: Quad; species?: string; symbol?: string; score?: number; speciesScore?: number };
+export type Part = { kind: PartKind; quad: Quad; species?: string; symbol?: string; score?: number; speciesScore?: number; symbolScore?: number };
 export type Tree = { tree: Part } & Record<Slot, Part[]>;
 
-/** A part without geometry and scores: what the scoring module works on. */
-export type PlacedCard = Pick<Part, 'kind' | 'species' | 'symbol'>;
+/** A part without geometry and scores: what the scoring module works on. `unsure` marks a symbol the player should check. */
+export type PlacedCard = Pick<Part, 'kind' | 'species' | 'symbol'> & { unsure?: true };
 export type ForestTree = { tree: PlacedCard } & Record<Slot, PlacedCard[]>;
 
 const MIN_CONF = 0.6;
+const SURE_SYMBOL = 0.9;
 
 // Centre of each visible half in the tree's own frame (tree spans -0.5..0.5 on both axes): half a card width/height beyond the edge.
 const EXPECTED: Record<Slot, Point> = { top: { x: 0, y: -0.75 }, bottom: { x: 0, y: 0.75 }, left: { x: -0.75, y: 0 }, right: { x: 0.75, y: 0 } };
@@ -92,7 +93,11 @@ export function mainTree(trees: Tree[], width: number, height: number): Tree | u
 export const confident = (t: Tree): boolean =>
   (t.tree.score ?? 0) >= MIN_CONF && (t.tree.kind === 'sapling' || (t.tree.speciesScore ?? 0) >= MIN_CONF);
 
-const card = ({ kind, species, symbol }: Part): PlacedCard => ({ kind, species, symbol });
+const card = ({ kind, species, symbol, symbolScore }: Part): PlacedCard => {
+  // A tree card's symbol is its own species.
+  if (kind === 'tree') return { kind, species, symbol: species ?? symbol };
+  return { kind, species, symbol, ...(symbol && (symbolScore ?? 0) < SURE_SYMBOL && { unsure: true as const }) };
+};
 export const toForestTree = (t: Tree): ForestTree => ({
   tree: card(t.tree),
   top: t.top.map(card),

@@ -30,4 +30,11 @@ describe('eval parts', () => {
     expect(s.counts.top).toMatchObject({ species: 1, speciesOf: 2, symbol: 0, symbolOf: 1 });
     expect(mixupLines(s.symbol)).toEqual(['eiche → none: 1 (b)']);
   });
+
+  it('lists every mix-up with its confidence', () => {
+    const s = newScore();
+    const wrong = (symbolScore: number, x: number) => ({ ...part('top/habicht/birke', x), symbolScore });
+    scoreFrame(s, 'a', [part('top/habicht/eiche'), part('top/habicht/eiche', 100)], [wrong(0.74, 0), wrong(0.4, 100)]);
+    expect(mixupLines(s.symbol)).toEqual(['eiche → birke: 2 (a 0.74, a 0.40)']);
+  });
 });

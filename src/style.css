@@ -64,6 +64,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 /* a mouse cannot swipe: show the buttons */
 @media (hover: hover) and (pointer: fine) { #forest-list .info { flex: 1 1 0; } }
 .symbol { display: inline-block; padding: 0 5px; border: 1px solid var(--bark); border-radius: 999px; background: var(--walnut-dark); color: var(--paper); font: 600 12px/18px system-ui, sans-serif; vertical-align: middle; }
+.symbol.unsure { border-color: var(--rust); background: var(--rust); }
 dialog { width: min(100% - 16px, 480px); max-width: none; max-height: 90dvh; padding: 0; overflow: hidden; border: 2px solid var(--bark); border-radius: 16px; }
 dialog[open] { display: flex; flex-direction: column; }
 dialog::backdrop { background: rgba(0,0,0,.6); }

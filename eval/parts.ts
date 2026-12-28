@@ -28,7 +28,7 @@ export function readLabel(label: string, points: number[][]): Label {
 }
 
 type Count = { labels: number; matched: number; false: number; type: number; species: number; speciesOf: number; symbol: number; symbolOf: number; corner: number };
-/** `expected → found` -> frame of every occurrence. */
+/** `expected → found` -> frame and confidence of every occurrence. */
 type Mixups = Map<string, string[]>;
 export type Score = { counts: Record<PartKind | 'total', Count>; species: Mixups; symbol: Mixups };
 
@@ -74,7 +74,8 @@ export function scoreFrame(score: Score, frame: string, labels: Label[], parts: 
       if (p[key] === l[key]) add(l.kind, key);
       else {
         const mix = `${l[key]} → ${p[key] ?? 'none'}`;
-        score[key].set(mix, [...(score[key].get(mix) ?? []), frame]);
+        const conf = p[`${key}Score`];
+        score[key].set(mix, [...(score[key].get(mix) ?? []), conf === undefined ? frame : `${frame} ${conf.toFixed(2)}`]);
       }
     }
   });
@@ -90,6 +91,6 @@ export function scoreRows({ counts }: Score) {
   }));
 }
 
-/** Most frequent first; a frame is named once even if the mix-up happened there twice. */
+/** Most frequent first. */
 export const mixupLines = (mix: Mixups) =>
-  [...mix].sort((a, b) => b[1].length - a[1].length).map(([m, frames]) => `${m}: ${frames.length} (${[...new Set(frames)].join(', ')})`);
+  [...mix].sort((a, b) => b[1].length - a[1].length).map(([m, frames]) => `${m}: ${frames.length} (${frames.join(', ')})`);

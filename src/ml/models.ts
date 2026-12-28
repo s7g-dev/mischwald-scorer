@@ -111,7 +111,7 @@ export async function detectParts(cv: any, models: Models, frame: ImageData): Pr
       const size = (models.species ?? models.symbol)!.meta.imgsz;
       const crop = warpQuad(cv, frame, d.quad, size, size);
       if (models.species) ({ name: part.species, score: part.speciesScore } = await classify(models.species, crop));
-      if (models.symbol) part.symbol = (await classify(models.symbol, crop)).name;
+      if (models.symbol) ({ name: part.symbol, score: part.symbolScore } = await classify(models.symbol, crop));
     }
     parts.push(part);
   }

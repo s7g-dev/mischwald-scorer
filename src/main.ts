@@ -70,7 +70,8 @@ function showParts(parts: Part[], width: number, height: number, timing: Timing)
   const now = performance.now();
   held.offer(current, now);
   const ready = held.get(now);
-  scanView.renderTree(ready ?? current); // show the tree a tap would add
+  const shown = ready ?? current;
+  scanView.renderTree(shown && toForestTree(shown)); // show exactly what a tap would add
   scanView.setAdd(ready);
   overlay.draw(parts, current);
   if (debug) showDebug(parts, trees.length, timing, now);

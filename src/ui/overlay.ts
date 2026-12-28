@@ -66,7 +66,7 @@ function partsOf(tree: Tree): Part[] {
 }
 
 function describePart(part: Part): string {
-  const symbol = part.symbol ? ` · Symbol ${part.symbol}` : '';
+  const symbol = part.symbol ? ` · Symbol ${part.symbol}${percent(part.symbolScore)}` : '';
   return `${KIND_DE[part.kind]}${percent(part.score)} · ${nameOf(part)}${percent(part.speciesScore)}${symbol}`;
 }
 

@@ -1,4 +1,4 @@
-import { SLOTS, type PlacedCard, type Tree } from '../forest/compose';
+import { SLOTS, type ForestTree, type PlacedCard, type Tree } from '../forest/compose';
 import { $, el, KIND_DE, withSymbol } from './dom';
 
 const FLASH_MS = 1000;
@@ -16,7 +16,7 @@ export class ScanView {
   }
 
   /** The four slots lie around the tree like the cards on the table. */
-  renderTree(tree: Tree | undefined): void {
+  renderTree(tree: ForestTree | undefined): void {
     if (!tree) {
       this.current.replaceChildren(el('p', 'hint', 'Halte einen Baum mittig vor die Kamera'));
       return;

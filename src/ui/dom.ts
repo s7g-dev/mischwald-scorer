@@ -28,9 +28,9 @@ export function symbolOf(card: PlacedCard): string | undefined {
 export function withSymbol(card: PlacedCard): (string | Node)[] {
   if (card.kind === 'sapling') return [nameOf(card)];
   const tree = BY_SLUG.get(symbolOf(card) ?? '')?.name;
-  const tag = el('span', 'symbol', tree?.slice(0, 3) ?? '?');
+  const tag = el('span', card.unsure ? 'symbol unsure' : 'symbol', (tree?.slice(0, 3) ?? '') + (!tree || card.unsure ? '?' : ''));
   tag.role = 'img';
-  tag.title = tag.ariaLabel = `Baumsymbol ${tree ?? 'unbekannt'}`;
+  tag.title = tag.ariaLabel = `Baumsymbol ${tree ?? 'unbekannt'}${card.unsure ? ', unsicher – bitte prüfen' : ''}`;
   return [nameOf(card), ' ', tag];
 }
 
