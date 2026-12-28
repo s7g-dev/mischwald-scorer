@@ -3,7 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#17211a" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
     <title>Mischwald Scorer</title>
   </head>
   <body>
@@ -16,9 +18,14 @@
       <button id="add" disabled>Hinzufügen</button>
     </div>
     <main id="sheet">
+      <div role="status">
+        <div id="update" hidden>Neue Version verfügbar <button type="button">Aktualisieren</button></div>
+      </div>
+      <p id="offline" role="status"></p>
       <p id="status"></p>
       <p id="error" role="alert"></p>
       <section id="current"></section>
+      <button type="button" id="install" hidden>Als App installieren</button>
     </main>
     <div id="forest" popover role="dialog" aria-label="Dein Wald">
       <header>
@@ -44,6 +51,18 @@
         </form>
       </dialog>
     </div>
+    <dialog id="install-ios" aria-labelledby="install-ios-title">
+      <form method="dialog">
+        <h2 id="install-ios-title">Als App installieren</h2>
+        <ol>
+          <li>Tippe auf „Teilen“.</li>
+          <li>Wähle „Zum Home-Bildschirm“.</li>
+          <li>Tippe auf „Hinzufügen“.</li>
+        </ol>
+        <p>Öffne die installierte App einmal mit Internet und warte auf „Offline bereit“.</p>
+        <div class="bar"><button value="close">Schließen</button></div>
+      </form>
+    </dialog>
     <div id="debug-list"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

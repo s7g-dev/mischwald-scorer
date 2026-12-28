@@ -24,6 +24,14 @@ The app needs trained models in `public/models/` (`detector.onnx`, `species.onnx
 - `https://localhost:5173/?debug=true` also draws every detected part with its species, lists the scores, and shows fps and timings.
 - **On a phone**: use the LAN address that `pnpm dev` prints (e.g. `https://192.168.1.93:5173/`). The camera needs HTTPS, which the dev server provides.
 
+## Install, offline use and updates
+
+The app can be installed on a phone ("Als App installieren", shown while the forest is empty and no tree is detected): Android/Chrome opens the browser's prompt, iOS shows the steps for "Zum Home-Bildschirm".
+
+After startup a service worker stores the whole build (about 53 MB) and shows "Offline bereit"; from then on the app works without a network. An installed app on iOS may not share Safari's storage, so open it once with internet.
+
+A new deployment is detected at launch and when the app returns to the foreground. It downloads in the background; "Neue Version verfügbar" then appears while the forest is empty, and "Aktualisieren" reloads. The app never reloads by itself. The service worker exists only in the production build (`pnpm preview`), not in `pnpm dev`. `public/_headers` sends the COOP/COEP headers on Cloudflare.
+
 ## Commands
 
 | Command | What it does |
@@ -65,11 +73,13 @@ src/           the web app (Vite + TypeScript, no framework)
   cv/          OpenCV loading and perspective warp
   ui/          current tree, forest panel, edit dialog, debug overlay
   main.ts      camera loop, sends frames to the worker;  game.ts: the forest and the user's answers
+  pwa.ts       service worker, install button, update banner;  pwa-rules.ts: when they show
 tests/         vitest unit tests
 eval/          pnpm cv:eval
 ml/            Python training pipeline (uv): synthetic data, labelling, training, ONNX export
 resources/     gitignored: rule PDFs, card photos, fixtures, ML data
 public/models/ trained ONNX models, loaded by the app
+public/        also the app icons and _headers (response headers on Cloudflare)
 ```
 
 ## Licence notes

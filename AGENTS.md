@@ -14,7 +14,8 @@ Read `README.md` first, and `ml/README.md` for anything in `ml/`.
 - Adding a card: write the JSON file, then the rule file; both are picked up by file name. Supporting an expansion card: add its rule file (the `scoring` block in its JSON describes it, see `docs/game/scoring.md`). A card that asks the user has a `question` in its rule file and `needs_user_input: true` in its JSON. `tests/cards.test.ts` checks the card count and which sets are supported.
 - Part classes: `PARTS` in `ml/mischwald_ml/common.py` and `src/forest/compose.ts`, in the same order. Change both together.
 - Model I/O: the app (`src/ml/models.ts`) must preprocess exactly like training. Detector: ultralytics letterbox to `imgsz` (grey 114 padding; shrinks with area averaging on purpose), RGB in [0, 1]. Classifiers: the part quad warped to `CLS_SIZE`×`CLS_SIZE` (224), RGB in [0, 1]. Class names come from `public/models/*.json`, written by `mwml train`.
-- Dev and preview servers send COOP/COEP headers so onnxruntime can use threads; a production host must send them too.
+- onnxruntime needs COOP/COEP headers to use threads: `vite.config.ts` sends them from the dev and preview servers, `public/_headers` on Cloudflare.
+- The service worker precaches the file types in the `globPatterns` of `vite.config.ts`. Add any new runtime file type there, or it is missing offline.
 
 ## Rules
 - The base URL (`https://localhost:5173/`) must do the full job. No test-only query parameters or app hooks. `?debug=true` only adds visual output. Verify with tests, `pnpm cv:eval` or a fake camera (headless Chrome with `--use-fake-device-for-media-stream --use-file-for-fake-video-capture=<file.mjpeg>`).

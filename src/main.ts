@@ -4,6 +4,7 @@ import { compose, confident, mainTree, toForestTree, type Part, type Tree } from
 import { Game } from './game';
 import { DetectorCrashed, startDetector } from './ml/detector';
 import type { Timing } from './ml/models';
+import { registerServiceWorker, setForestEmpty, setTreeShown } from './pwa';
 import { $, debug, setError, setStatus } from './ui/dom';
 import { ForestPanel } from './ui/forest-panel';
 import { Overlay, renderParts } from './ui/overlay';
@@ -51,7 +52,7 @@ async function startUp(): Promise<Detector | undefined> {
 }
 
 function connectUi(): void {
-  const panel = new ForestPanel(game);
+  const panel = new ForestPanel(game, () => setForestEmpty(!game.trees.length));
   panel.render();
   scanView.onAddTap(() => {
     addHeldTree();
@@ -73,6 +74,7 @@ function showParts(parts: Part[], width: number, height: number, timing: Timing)
   const shown = ready ?? current;
   scanView.renderTree(shown && toForestTree(shown)); // show exactly what a tap would add
   scanView.setAdd(ready);
+  setTreeShown(!!shown);
   overlay.draw(parts, current);
   if (debug) showDebug(parts, trees.length, timing, now);
 }
@@ -107,6 +109,7 @@ async function runCameraLoop(detector: Detector): Promise<void> {
 
 async function main(): Promise<void> {
   const detector = await startUp();
+  registerServiceWorker(); // only now, so the precache does not slow down the first load
   if (!detector) return;
   connectUi();
   await runCameraLoop(detector);

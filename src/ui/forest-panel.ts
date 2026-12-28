@@ -24,7 +24,10 @@ export class ForestPanel {
     this.focusRow(index);
   });
 
-  constructor(private readonly game: Game) {
+  constructor(
+    private readonly game: Game,
+    private readonly onRender: () => void,
+  ) {
     this.caveInput.oninput = () => {
       this.game.setCave(Number(this.caveInput.value));
       this.render();
@@ -46,6 +49,7 @@ export class ForestPanel {
     this.renderInputs(score);
     this.renderTrees(score);
     this.resetButton.hidden = !this.game.trees.length;
+    this.onRender();
   }
 
   private createQuestionBox(card: Card): QuestionBox {
