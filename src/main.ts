@@ -7,6 +7,7 @@ import type { Timing } from './ml/models';
 import { registerServiceWorker, setForestEmpty, setTreeShown } from './pwa';
 import { $, debug, setError, setStatus } from './ui/dom';
 import { ForestPanel } from './ui/forest-panel';
+import { setUpInfo } from './ui/info';
 import { Overlay, renderParts } from './ui/overlay';
 import { ScanView } from './ui/scan-view';
 
@@ -108,6 +109,7 @@ async function runCameraLoop(detector: Detector): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  setUpInfo(); // first, so the help also opens while loading or without a camera
   const detector = await startUp();
   registerServiceWorker(); // only now, so the precache does not slow down the first load
   if (!detector) return;

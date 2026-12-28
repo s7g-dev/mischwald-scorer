@@ -19,6 +19,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 #stage { position: relative; background: #000; }
 #video { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
 #overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+button.info { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 2px solid var(--bark); border-radius: 50%; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
 #sheet { position: relative; margin-top: -16px; padding: 16px 16px 0; border-radius: 16px 16px 0 0; border-top: 2px solid var(--bark); background: var(--forest); }
 #status { margin: 0; text-align: center; color: var(--sage); font-size: 14px; }
 #status:empty { display: none; }
@@ -47,7 +48,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 /* margins cancel the row's height, so it lies over the picture, 8px above the sheet's 16px overlap, without moving the sheet */
 #actions { position: sticky; top: calc(env(safe-area-inset-top) + 8px); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 1; display: flex; gap: 8px; margin: -72px 0 24px; padding: 0 12px; }
 #actions button { flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-#open-forest, #forest, dialog { color: var(--paper); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
+#open-forest, #forest, dialog, button.info { color: var(--paper); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
 #actions #open-forest { display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid var(--bark); }
 #add { background: var(--moss); color: var(--on-moss); }
 #add:active:not(:disabled) { background: var(--moss-dark); }
@@ -81,10 +82,15 @@ dialog[open] { display: flex; flex-direction: column; }
 dialog::backdrop { background: rgba(0,0,0,.6); }
 dialog form { display: flex; flex-direction: column; min-height: 0; }
 dialog h2 { margin: 0; padding: 12px; font: 600 20px var(--serif); }
-#edit-title { outline: none; }
+#edit-title, #info-title { outline: none; }
 dialog h3 { margin: 0; font: 600 17px var(--serif); }
 /* a flick must not bounce or carry on into the forest behind */
 #edit-cards { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding: 0 12px; }
+#info-text { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding: 0 12px; font-size: 16px; }
+#info-text section { padding: 10px 0; border-top: 1px solid var(--bark); }
+#info-text p, #info-text ol, #info-text ul { margin: 6px 0 0; }
+#info-text ol, #info-text ul { padding-left: 24px; }
+#info-text a { color: var(--paper); }
 #edit-cards section { padding: 10px 0; border-top: 1px solid var(--bark); }
 .card-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 44px; gap: 0 8px; align-items: end; margin: 6px 0; }
 .card-row .sub { grid-column: 1 / -1; }
