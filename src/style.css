@@ -38,7 +38,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 /* margins cancel the row's height, so it lies over the picture, 8px above the sheet's 16px overlap, without moving the sheet */
 #actions { position: sticky; top: calc(env(safe-area-inset-top) + 8px); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 1; display: flex; gap: 8px; margin: -72px 0 24px; padding: 0 12px; }
 #actions button { flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-#open-forest, #forest, #edit { color: var(--paper); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
+#open-forest, #forest, dialog { color: var(--paper); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
 #actions #open-forest { display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid var(--bark); }
 #add { background: var(--moss); color: var(--on-moss); }
 #add:active:not(:disabled) { background: var(--moss-dark); }
@@ -48,7 +48,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 #forest > header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 12px 12px 0; }
 #forest > header h2 { margin: 0; font: 600 20px var(--serif); }
 #forest > header button { grid-area: 1 / 2; }
-#forest > header button, #edit button:not(.action) { min-height: 44px; padding: 0 14px; border: 2px solid var(--bark); border-radius: 14px; background: none; color: var(--paper); font: 600 16px var(--serif); }
+#forest > header button, dialog button:not(.action) { min-height: 44px; padding: 0 14px; border: 2px solid var(--bark); border-radius: 14px; background: none; color: var(--paper); font: 600 16px var(--serif); }
 #forest-summary { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
 .pill { min-width: 26px; padding: 0 8px; border-radius: 999px; background: var(--walnut-dark); color: var(--paper); font: 600 14px/24px system-ui, sans-serif; text-align: center; }
 #forest-list { list-style: none; margin: 4px 0 0; padding: 0 12px; }
@@ -64,13 +64,13 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 /* a mouse cannot swipe: show the buttons */
 @media (hover: hover) and (pointer: fine) { #forest-list .info { flex: 1 1 0; } }
 .symbol { display: inline-block; padding: 0 5px; border: 1px solid var(--bark); border-radius: 999px; background: var(--walnut-dark); color: var(--paper); font: 600 12px/18px system-ui, sans-serif; vertical-align: middle; }
-#edit { width: min(100% - 16px, 480px); max-width: none; max-height: 90dvh; padding: 0; overflow: hidden; border: 2px solid var(--bark); border-radius: 16px; }
-#edit[open] { display: flex; flex-direction: column; }
-#edit::backdrop { background: rgba(0,0,0,.6); }
-#edit form { display: flex; flex-direction: column; min-height: 0; }
-#edit h2 { margin: 0; padding: 12px; font: 600 20px var(--serif); }
+dialog { width: min(100% - 16px, 480px); max-width: none; max-height: 90dvh; padding: 0; overflow: hidden; border: 2px solid var(--bark); border-radius: 16px; }
+dialog[open] { display: flex; flex-direction: column; }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog form { display: flex; flex-direction: column; min-height: 0; }
+dialog h2 { margin: 0; padding: 12px; font: 600 20px var(--serif); }
 #edit-title { outline: none; }
-#edit h3 { margin: 0; font: 600 17px var(--serif); }
+dialog h3 { margin: 0; font: 600 17px var(--serif); }
 /* a flick must not bounce or carry on into the forest behind */
 #edit-cards { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding: 0 12px; }
 #edit-cards section { padding: 10px 0; border-top: 1px solid var(--bark); }
@@ -80,9 +80,9 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 .card-row label { color: var(--wood-muted); font-size: 13px; }
 .card-row select { display: block; width: 100%; min-height: 44px; padding: 0 4px; text-overflow: ellipsis; border: 1px solid var(--bark); border-radius: 8px; background: var(--walnut-dark); color: var(--paper); font: 16px system-ui, sans-serif; }
 .card-row .action { width: 44px; height: 44px; border-radius: 8px; }
-#edit .bar { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--bark); }
-#edit .bar button { flex: 1; }
-#edit .bar .save { border-color: var(--moss); background: var(--moss); color: var(--on-moss); }
+dialog .bar { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--bark); }
+dialog .bar button { flex: 1; }
+dialog .bar .save { border-color: var(--moss); background: var(--moss); color: var(--on-moss); }
 #forest .info strong { font: 600 17px var(--serif); }
 #inputs { display: flex; flex-direction: column; gap: 6px; margin: 8px 12px 0; font-size: 15px; }
 #inputs label { display: flex; align-items: center; gap: 8px; min-height: 36px; }

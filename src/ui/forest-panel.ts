@@ -14,6 +14,8 @@ type QuestionBox = { slug: string; label: HTMLLabelElement; input: HTMLInputElem
 export class ForestPanel {
   private readonly caveInput = $<HTMLInputElement>('in-cave');
   private readonly resetButton = $<HTMLButtonElement>('reset');
+  /** Not confirm(): on phones the camera stays frozen after a native dialog. */
+  private readonly resetDialog = $<HTMLDialogElement>('confirm-reset');
   /** Built once and only hidden later, so typing and ticking keep their focus. */
   private readonly questionBoxes: QuestionBox[];
   private readonly editDialog = new EditDialog((index, tree) => {
@@ -29,7 +31,13 @@ export class ForestPanel {
     };
     this.questionBoxes = CARDS.filter((card) => card.question).map((card) => this.createQuestionBox(card));
     $('inputs').append(...this.questionBoxes.map((box) => box.label));
-    this.resetButton.onclick = () => this.confirmReset();
+    this.resetButton.onclick = () => {
+      this.resetDialog.returnValue = ''; // Escape keeps the last value
+      this.resetDialog.showModal();
+    };
+    this.resetDialog.onclose = () => {
+      if (this.resetDialog.returnValue === 'reset') this.reset();
+    };
   }
 
   render(): void {
@@ -108,8 +116,7 @@ export class ForestPanel {
     ($('forest-list').children[index] as HTMLElement | undefined)?.focus();
   }
 
-  private confirmReset(): void {
-    if (!confirm('Neues Spiel starten? Alle Bäume werden gelöscht.')) return;
+  private reset(): void {
     this.game.reset();
     this.render();
   }
