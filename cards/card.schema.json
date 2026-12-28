@@ -6,7 +6,7 @@
   "required": ["name", "slug", "set", "kind", "slot", "count", "extra_copies", "cost", "types", "tree_symbol", "needs_user_input", "source", "verify"],
   "properties": {
     "$schema": { "type": "string" },
-    "name": { "type": "string", "description": "German name as printed in the name bar (OCR target)" },
+    "name": { "type": "string", "description": "German name as printed in the name bar" },
     "slug": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "ASCII id: lowercase, ä→ae ö→oe ü→ue ß→ss, spaces→_; equals the file name" },
     "set": { "$ref": "#/definitions/set" },
     "kind": { "enum": ["tree", "shrub", "split"] },

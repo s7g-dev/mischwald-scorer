@@ -1,5 +1,5 @@
 // Offline eval on resources/fixtures. Env: CV_EVAL_FPS (2), CV_EVAL_SIDE (1920, longest side fed to the pipeline),
-// CV_EVAL_PIPELINE (ml when <CV_EVAL_MODELS>/detector.onnx exists, else ocr), CV_EVAL_MODELS (public/models), CV_EVAL_OCR=0 (ocr pipeline: detect only).
+// CV_EVAL_MODELS (public/models).
 import { it } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -7,10 +7,6 @@ import { join, parse } from 'node:path';
 import * as ort from 'onnxruntime-web/wasm';
 import { PNG } from 'pngjs';
 import { loadOpenCV } from '../src/cv/opencv';
-import { findCardQuads } from '../src/cv/detect';
-import { recognize } from '../src/ocr/ocr';
-import { normalize } from '../src/cards/match';
-import { assignLines, readCard } from '../src/identify';
 import { detectParts, loadModels } from '../src/ml/models';
 import { CARDS } from '../src/cards/catalog';
 import { compose } from '../src/forest/compose';
@@ -22,10 +18,14 @@ ort.env.wasm.numThreads = 1;
 const FIX = 'resources/fixtures';
 const FPS = Number(process.env.CV_EVAL_FPS ?? 2);
 const MODELS = process.env.CV_EVAL_MODELS ?? 'public/models';
-const ML = (process.env.CV_EVAL_PIPELINE ?? (existsSync(join(MODELS, 'detector.onnx')) ? 'ml' : 'ocr')) === 'ml';
-const OCR = ML || process.env.CV_EVAL_OCR !== '0'; // "names known": always true for the ml pipeline
+const normalize = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+    .replace(/[^a-z]+/g, ' ')
+    .trim();
 const nameOf = (slug: string) => normalize(CARDS.find((c) => c.slug === slug)?.name ?? slug);
-const MAX_SIDE = Number(process.env.CV_EVAL_SIDE ?? 1920), OCR_SIDE = 1600, DBG_SIDE = 960;
+const MAX_SIDE = Number(process.env.CV_EVAL_SIDE ?? 1920), DBG_SIDE = 960;
 const cache = (n: string) => `node_modules/.cache/cv-eval/${n}`;
 
 const toImage = (png: PNG) => ({ data: new Uint8ClampedArray(png.data), width: png.width, height: png.height }) as ImageData;
@@ -74,8 +74,8 @@ function drawDebug(cv: any, img: ImageData, items: { q: { x: number; y: number }
   dst.delete();
 }
 
-type Stat = { name: string; frames: number; quads: number; expected: number; cardHit: number; cardTot: number; attached: number; falseQ: number; nameTp: number; nameFound: number; nameExp: number; detMs: number; ocrMs: number };
-const zero = (name: string): Stat => ({ name, frames: 0, quads: 0, expected: 0, cardHit: 0, cardTot: 0, attached: 0, falseQ: 0, nameTp: 0, nameFound: 0, nameExp: 0, detMs: 0, ocrMs: 0 });
+type Stat = { name: string; frames: number; quads: number; expected: number; cardHit: number; cardTot: number; attached: number; falseQ: number; nameTp: number; nameFound: number; nameExp: number; detMs: number; clsMs: number };
+const zero = (name: string): Stat => ({ name, frames: 0, quads: 0, expected: 0, cardHit: 0, cardTot: 0, attached: 0, falseQ: 0, nameTp: 0, nameFound: 0, nameExp: 0, detMs: 0, clsMs: 0 });
 
 // Expected cards that can each get a detected part of their own (maximum matching by augmenting paths).
 function matched(cards: string[][], names: string[][]): number {
@@ -92,7 +92,7 @@ function matched(cards: string[][], names: string[][]): number {
 
 it('cv eval', async () => {
   const cv = await loadOpenCV();
-  const models = ML ? await loadModels(async (f) => (existsSync(join(MODELS, f)) ? readFileSync(join(MODELS, f)) : undefined)) : undefined;
+  const models = await loadModels(async (f) => (existsSync(join(MODELS, f)) ? readFileSync(join(MODELS, f)) : undefined));
   const fixtures = readdirSync(FIX).filter((f) => f.endsWith('.json')).sort().flatMap((j) => {
     const base = parse(j).name;
     const media = readdirSync(FIX).find((f) => f !== j && parse(f).name === base && /\.(mp4|mov|webm|jpe?g|png)$/i.test(f));
@@ -104,46 +104,21 @@ it('cv eval', async () => {
     const st = zero(fx.name), expNames = new Set(fx.cards.flat());
     mkdirSync(`eval-out/${fx.name}`, { recursive: true });
     for (const [fi, img] of frames(fx.file, fx.name).entries()) {
-      let quads: { x: number; y: number }[][];
-      let names: string[][];
       const found = new Set<string>();
-      if (models) {
-        const { parts, timing } = await detectParts(cv, models, img);
-        st.detMs += timing.detectMs;
-        st.ocrMs += timing.classifyMs;
-        quads = parts.map((p) => p.quad);
-        names = parts.map((p) => (p.species ? [nameOf(p.species)] : []));
-        for (const t of compose(parts)) st.attached += t.top.length + t.bottom.length + t.left.length + t.right.length;
-      } else {
-        let t = performance.now();
-        const q = findCardQuads(cv, img);
-        st.detMs += performance.now() - t;
-        quads = q;
-        names = q.map(() => []);
-        if (OCR) {
-          t = performance.now();
-          for (const [i, c] of q.entries()) names[i] = (await readCard(cv, img, c)).matches.map((m) => normalize(m.name));
-          const { dst, s } = resize(cv, img, OCR_SIDE);
-          const png = new PNG({ width: dst.cols, height: dst.rows });
-          png.data = Buffer.from(dst.data);
-          dst.delete();
-          const { boxes } = await recognize(toImage(png));
-          const { owned, loose } = assignLines(boxes, s, q);
-          owned.forEach((o, i) => names[i].push(...o.map((m) => normalize(m.name))));
-          loose.forEach((m) => found.add(normalize(m.name)));
-          st.ocrMs += performance.now() - t;
-        }
-      }
+      const { parts, timing } = await detectParts(cv, models, img);
+      st.detMs += timing.detectMs;
+      st.clsMs += timing.classifyMs;
+      const quads = parts.map((p) => p.quad);
+      const names = parts.map((p) => (p.species ? [nameOf(p.species)] : []));
+      for (const t of compose(parts)) st.attached += t.top.length + t.bottom.length + t.left.length + t.right.length;
       names.forEach((n) => n.forEach((x) => found.add(x)));
-      const ok = names.map((n) => !OCR || n.some((x) => expNames.has(x)));
+      const ok = names.map((n) => n.some((x) => expNames.has(x)));
       st.frames++; st.quads += quads.length; st.expected += fx.cards.length;
-      if (OCR) {
-        st.cardTot += fx.cards.length;
-        st.cardHit += matched(fx.cards, names);
-        st.falseQ += ok.filter((o) => !o).length;
-        st.nameFound += found.size; st.nameExp += expNames.size;
-        st.nameTp += [...found].filter((x) => expNames.has(x)).length;
-      }
+      st.cardTot += fx.cards.length;
+      st.cardHit += matched(fx.cards, names);
+      st.falseQ += ok.filter((o) => !o).length;
+      st.nameFound += found.size; st.nameExp += expNames.size;
+      st.nameTp += [...found].filter((x) => expNames.has(x)).length;
       drawDebug(cv, img, quads.map((q, i) => ({ q, ok: ok[i], label: [...new Set(names[i])].join('+') || '?' })), `eval-out/${fx.name}/${String(fi + 1).padStart(4, '0')}.png`);
     }
     all.push(st);
@@ -151,13 +126,13 @@ it('cv eval', async () => {
   for (const s of all) for (const k of Object.keys(total) as (keyof Stat)[]) if (k !== 'name') (total[k] as number) += s[k] as number;
   const f = (a: number, b: number) => (b ? (a / b).toFixed(2) : '-');
   const rows = [...all, total].map((s) => ({
-    fixture: s.name.slice(0, 30), frames: s.frames, 'quads/fr': f(s.quads, s.frames), 'expected': f(s.expected, s.frames), 'attached/fr': ML ? f(s.attached, s.frames) : '-',
-    'card recall': OCR ? f(s.cardHit, s.cardTot) : '-', 'false q/fr': OCR ? f(s.falseQ, s.frames) : '-',
-    'name recall': OCR ? f(s.nameTp, s.nameExp) : '-', 'name prec': OCR ? f(s.nameTp, s.nameFound) : '-',
-    'detect ms': (s.detMs / s.frames).toFixed(0), [ML ? 'classify ms' : 'ocr ms']: OCR ? (s.ocrMs / s.frames).toFixed(0) : '-',
+    fixture: s.name.slice(0, 30), frames: s.frames, 'quads/fr': f(s.quads, s.frames), 'expected': f(s.expected, s.frames), 'attached/fr': f(s.attached, s.frames),
+    'card recall': f(s.cardHit, s.cardTot), 'false q/fr': f(s.falseQ, s.frames),
+    'name recall': f(s.nameTp, s.nameExp), 'name prec': f(s.nameTp, s.nameFound),
+    'detect ms': (s.detMs / s.frames).toFixed(0), 'classify ms': (s.clsMs / s.frames).toFixed(0),
   }));
   console.table(rows);
   const cols = Object.keys(rows[0]);
   const md = [`| ${cols.join(' | ')} |`, `|${cols.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${Object.values(r).join(' | ')} |`)].join('\n');
-  writeFileSync('eval-out/report.md', `# CV eval (${ML ? `ml, models ${MODELS}` : `ocr pipeline, ocr ${OCR}`}, fps ${FPS}, side ${MAX_SIDE})\n\n${md}\n`);
+  writeFileSync('eval-out/report.md', `# CV eval (ml, models ${MODELS}, fps ${FPS}, side ${MAX_SIDE})\n\n${md}\n`);
 }, 3_600_000);

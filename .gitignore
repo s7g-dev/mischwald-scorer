@@ -2,7 +2,6 @@
 resources/
 node_modules/
 dist/
-*.traineddata
 eval-out/
 ml/.venv/
 __pycache__/

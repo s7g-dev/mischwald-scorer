@@ -1,5 +1,5 @@
 import * as ort from 'onnxruntime-web/wasm';
-import { warpQuad } from '../cv/detect';
+import { warpQuad } from '../cv/warp';
 import { PARTS, type Part } from '../forest/compose';
 import type { Quad } from '../types';
 

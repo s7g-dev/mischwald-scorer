@@ -16,7 +16,7 @@ Everything the app needs to know about the game, extracted from `resources/` (ba
 
 ## How the app should use this
 1. **Detect** every stand (tree, sapling, shrub) and every visible half, with its slot. See card-anatomy.md.
-2. **Identify** the species (name bar OCR, then the illustration) and read each tree symbol from its ribbon.
+2. **Identify** the species and tree symbol of each part with the trained classifiers (see [ml/README.md](../ml/README.md)).
 3. **Build** the forest model from scoring.md and evaluate each card's rule (`src/cards/species/` for the base game).
 4. **Ask** the user for what a photo cannot show: the cave card count, and the Linde and Buntspecht majorities.
 

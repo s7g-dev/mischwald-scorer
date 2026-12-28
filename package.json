@@ -36,8 +36,6 @@
   },
   "dependencies": {
     "@techstark/opencv-js": "5.0.0-release.1",
-    "@tesseract.js-data/deu": "^1.0.0",
-    "onnxruntime-web": "^1.31.1",
-    "tesseract.js": "^7.0.0"
+    "onnxruntime-web": "^1.31.1"
   }
 }

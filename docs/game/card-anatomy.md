@@ -67,7 +67,7 @@ In play:
 4. **Cave count**: ask the user.
 
 ## Detection hints
-- **Species**: OCR of the name bar is the most robust signal (German names are unique per species). The illustration is a good second signal.
+- **Species**: the trained classifier names it from the whole visible part, illustration and name bar together. German names are unique per species.
 - **Card number is not reliable**: it is hidden for bottom and left halves. Use it only as a check when visible. Numbers seen so far: Linde `006`, Großer Fuchs/Maulwurf `159`, Steinmarder/Braunbär `080`; expansion cards use letter prefixes (`A…` Alpin, `B…` Waldrand, `P…` promo, seen in the appendix images).
 - **Tree symbol**: classify the ribbon color first (10+ colors), then the icon shape to separate close colors (Douglasie vs Tanne, Lärche vs Zirbelkiefer).
 - **Side of a half**: follows from its position relative to the tree, which is the largest full card nearby.

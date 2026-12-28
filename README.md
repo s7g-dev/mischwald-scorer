@@ -30,8 +30,8 @@ The app needs trained models in `public/models/` (`detector.onnx`, `species.onnx
 |---|---|
 | `pnpm dev` | dev server with HTTPS on the LAN |
 | `pnpm build` | type check and production build into `dist/` |
-| `pnpm test` | unit tests (vitest); photo tests are skipped when `resources/` is missing |
-| `pnpm cv:eval` | runs the detection on the fixture videos/photos and writes `eval-out/report.md` plus an image per frame (ML models if present, else the OCR baseline) |
+| `pnpm test` | unit tests (vitest) |
+| `pnpm cv:eval` | runs the detection on the fixture videos/photos and writes `eval-out/report.md` plus an image per frame |
 | `cd ml && uv run mwml --help` | ML training flow, see [ml/README.md](ml/README.md) |
 
 ### Evaluation fixtures
@@ -45,11 +45,9 @@ The app needs trained models in `public/models/` (`detector.onnx`, `species.onnx
 Environment variables:
 - `CV_EVAL_FPS`: frames per second sampled from videos (default 2).
 - `CV_EVAL_SIDE`: longest side in px (default 1920).
-- `CV_EVAL_PIPELINE`: `ml` (default when `public/models/detector.onnx` exists) or `ocr`.
 - `CV_EVAL_MODELS`: model folder (default `public/models`).
-- `CV_EVAL_OCR=0`: OCR baseline with detection only.
 
-Metrics: *card recall* is the share of expected cards with a detected part naming one of their species; each part counts for one card only, so three Feldhasen need three detections. *Attached/fr* is the number of halves per frame that `compose` puts on a tree (ml pipeline only). *False q/fr* counts detected parts per frame that name no expected species, or no species at all.
+Metrics: *card recall* is the share of expected cards with a detected part naming one of their species; each part counts for one card only, so three Feldhasen need three detections. *Attached/fr* is the number of halves per frame that `compose` puts on a tree. *False q/fr* counts detected parts per frame that name no expected species, or no species at all.
 
 ## Repository layout
 
@@ -61,9 +59,8 @@ src/           the web app (Vite + TypeScript, no framework)
   ml/          onnxruntime-web: part detector + species/symbol classifiers, run in a web worker
   forest/      tree composition from detected parts
   score/       forest queries and the forest score
-  cards/       card catalog (from cards/), rules per card and fuzzy name matching
-  cv/          OpenCV loading, warping; outline detection (OCR baseline)
-  ocr/, identify.ts, tracker.ts   OCR baseline, used by pnpm cv:eval
+  cards/       card catalog (from cards/) and rules per card
+  cv/          OpenCV loading and perspective warp
   ui/          current tree, forest panel, edit dialog, debug overlay
   main.ts      camera loop, sends frames to the worker;  game.ts: the forest and the user's answers
 tests/         vitest unit tests
