@@ -6,7 +6,7 @@
 
 
 
-A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It runs entirely in the browser, with no server: you scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
+A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It is a progressive web app (PWA): it runs entirely in the browser with no server, can be installed on a phone and works offline. You scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
 
 **Supported language: German**
 
@@ -47,6 +47,8 @@ A new deployment is detected at launch and when the app returns to the foregroun
 | `pnpm test` | unit tests (vitest) |
 | `pnpm cv:eval` | runs the detection on the fixture videos/photos and the labelled test frames, writes `eval-out/report.md` plus an image per fixture frame |
 | `cd ml && uv run mwml --help` | ML training flow, see [ml/README.md](ml/README.md) |
+
+`pnpm preview` (production build served locally) and `pnpm run deploy` use wrangler and are specific to the maintainer's Cloudflare Worker (`wrangler.jsonc`). You don't need them to develop or host the app: any static HTTPS host can serve the build, as long as it sends the headers from `public/_headers`.
 
 ### Evaluation fixtures
 
