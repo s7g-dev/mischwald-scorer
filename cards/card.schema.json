@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Card species",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "slug", "set", "kind", "slot", "count", "extra_copies", "cost", "types", "tree_symbol", "needs_user_input", "source", "verify"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": { "type": "string", "description": "German name as printed in the name bar (OCR target)" },
+    "slug": { "type": "string", "pattern": "^[a-z0-9_]+$", "description": "ASCII id: lowercase, ä→ae ö→oe ü→ue ß→ss, spaces→_; equals the file name" },
+    "set": { "$ref": "#/definitions/set" },
+    "kind": { "enum": ["tree", "shrub", "split"] },
+    "slot": { "type": "array", "items": { "enum": ["top", "bottom", "left", "right"] }, "description": "tree/shrub: [] ; split: [top] | [bottom] | [left, right]" },
+    "count": { "type": "integer", "minimum": 1, "description": "copies in that set" },
+    "extra_copies": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/definitions/set" },
+      "additionalProperties": { "type": "integer", "minimum": 1 },
+      "description": "copies added by other sets, e.g. {entdeckungen: 1}"
+    },
+    "cost": { "type": "integer", "minimum": 0 },
+    "types": {
+      "type": "array",
+      "items": { "enum": ["amphibie", "baum", "fledermaus", "hirsch", "insekt", "paarhufer", "pflanze", "pfotentier", "pilz", "schmetterling", "strauch", "vogel"] },
+      "description": "type icons, see docs/game/symbols.md"
+    },
+    "tree_symbol": {
+      "description": "trees: their own symbol id; split: per_copy (read at scan time); shrubs: none",
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["options"],
+          "properties": { "options": { "type": "array", "items": { "type": "string" }, "description": "each copy shows one of these (Reh, Gämse)" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["symbols"],
+          "properties": { "symbols": { "type": "array", "items": { "type": "string" }, "description": "the card prints these symbols for its own rule (Elch, Wisent)" } }
+        }
+      ]
+    },
+    "scoring": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": { "kind": { "type": "string" } },
+      "description": "expansion cards only, see \"Rule kinds\" in docs/game/scoring.md"
+    },
+    "needs_user_input": { "type": "boolean", "description": "true if the score depends on something not in the photo" },
+    "source": { "type": "string" },
+    "verify": { "type": "array", "items": { "type": "string" }, "description": "fields that come from game knowledge, not from the sources" },
+    "note": { "type": "string" }
+  },
+  "if": { "properties": { "kind": { "const": "split" } } },
+  "then": { "properties": { "slot": { "enum": [["top"], ["bottom"], ["left", "right"]] } } },
+  "else": { "properties": { "slot": { "maxItems": 0 } } },
+  "definitions": {
+    "set": { "enum": ["base", "alpin", "waldrand", "entdeckungen"] }
+  }
+}

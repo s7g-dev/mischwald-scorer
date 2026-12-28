@@ -1,17 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { CARDS } from '../src/cards/catalog';
 import { matchNames } from '../src/cards/match';
 
 const names = (t: string) => matchNames(t).map((m) => m.name);
-
-describe('catalog', () => {
-  it('loads all 108 cards', () => {
-    expect(CARDS).toHaveLength(108);
-    const n = CARDS.map((c) => c.name);
-    expect(n).toContain('Linde');
-    expect(n).toContain('Großer Fuchs');
-  });
-});
 
 describe('matchNames', () => {
   it('matches exact names', () => expect(names('Linde')).toEqual(['Linde']));

@@ -27,7 +27,7 @@ export function similarity(a: string, b: string): number {
 }
 
 const THRESHOLD = 0.8;
-const names = CARDS.map((c) => ({ ...c, norm: normalize(c.name).replace(/ /g, '') }));
+const names = CARDS.map((c) => ({ name: c.name, slug: c.slug, norm: normalize(c.name).replace(/ /g, '') }));
 
 export function matchNames(text: string): CardMatch[] {
   const best = new Map<string, CardMatch>();

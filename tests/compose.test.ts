@@ -81,7 +81,7 @@ describe('compose', () => {
       part('right', 'feldhase', 'ahorn', [1222, 733], [1355, 731], [1370, 1154], [1236, 1155]),
     ]);
     expect([t.top.length, t.bottom.length, t.left.length, t.right.length]).toEqual([1, 1, 1, 3]);
-    const [s] = score([toForestTree(t)], { cave: 0, mostLinden: false, mostTrees: false }).trees;
+    const [s] = score([toForestTree(t)], { cave: 0, answers: {} }).trees;
     expect(s.right.map((p) => p.points)).toEqual([3, 3, 3]);
     expect(s.tree.points).toBe(12);
   });

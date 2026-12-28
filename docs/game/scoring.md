@@ -1,30 +1,8 @@
 # Scoring model
 
-This file defines the format of every `docs/cards/*.md` file and the semantics of the scoring rules.
+This file defines the semantics of the scoring rules. The format of the card files (`cards/species/*.json`) is defined by [cards/card.schema.json](../../cards/card.schema.json).
 
-**Base-game scoring lives in code**: `src/score/rules.ts` has one rule per species slug, `src/score/score.ts` evaluates a forest. The base card files no longer carry a `scoring:` block. Expansion cards still do, as a formal description for when their rules are ported to code. The selectors and rule kinds below document the semantics both use.
-
-## Card frontmatter schema
-```yaml
-name: Feldhase              # German name as printed in the name bar (OCR target)
-slug: feldhase              # ASCII id: lowercase, ä→ae ö→oe ü→ue ß→ss, spaces→_
-set: base                   # base | alpin | waldrand | entdeckungen
-kind: split                 # tree | shrub | split
-slot: [left, right]         # tree/shrub: [] ; split: [top] | [bottom] | [left, right]
-count: 11                   # copies in that set
-extra_copies: {}            # copies added by other sets, e.g. {entdeckungen: 1}
-cost: 0
-types: [pfotentier]         # type icons, see symbols.md
-tree_symbol: per_copy       # trees: their own symbol id; split: per_copy (read at scan time); shrubs: none
-                            # {options: [...]}: each copy shows one of these (Reh, Gämse)
-                            # {symbols: [...]}: the card prints these symbols for its own rule (Elch, Wisent)
-scoring: {kind: ...}        # expansion cards only, see "Rule kinds"
-needs_user_input: false     # true if the score depends on something not in the photo
-source: Anhang S. 9
-verify: []                  # fields that come from game knowledge, not from the sources
----
-```
-The body holds notes.
+**Base-game scoring lives in code**: `src/cards/species/<slug>.ts` has one rule per base species, `src/score/score.ts` evaluates a forest. The base card files carry no `scoring` block. Expansion card files do, as a formal description for when their rules are ported to code. The selectors and rule kinds below document the semantics both use.
 
 ## Forest model the engine works on
 ```
@@ -46,7 +24,7 @@ Half (visible card half)
 "Cards in the forest" = all stands + all visible halves. Each counts once.
 
 ## Selectors
-Used by rule kinds to count cards. Strings so they stay readable in YAML:
+Used by rule kinds to count cards. Strings so they stay readable in the card files:
 
 | Selector | Matches |
 |---|---|

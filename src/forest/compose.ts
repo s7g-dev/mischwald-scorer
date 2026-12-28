@@ -10,8 +10,8 @@ export type Part = { kind: PartKind; quad: Quad; species?: string; symbol?: stri
 export type Tree = { tree: Part } & Record<Slot, Part[]>;
 
 /** A part without geometry and scores: what the scoring module works on. */
-export type Card = Pick<Part, 'kind' | 'species' | 'symbol'>;
-export type ForestTree = { tree: Card } & Record<Slot, Card[]>;
+export type PlacedCard = Pick<Part, 'kind' | 'species' | 'symbol'>;
+export type ForestTree = { tree: PlacedCard } & Record<Slot, PlacedCard[]>;
 
 const MIN_CONF = 0.6;
 
@@ -20,6 +20,7 @@ const EXPECTED: Record<Slot, Point> = { top: { x: 0, y: -0.75 }, bottom: { x: 0,
 const MAX_DIST = 0.35;
 // Cards sharing a slot lie in a row outward, each showing one half.
 const STEP = 0.5;
+export const SLOTS: Slot[] = ['top', 'bottom', 'left', 'right'];
 export const OPPOSITE: Record<Slot, Slot> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
 
 const centre = (q: Quad): Point => ({ x: (q[0].x + q[1].x + q[2].x + q[3].x) / 4, y: (q[0].y + q[1].y + q[2].y + q[3].y) / 4 });
@@ -91,7 +92,7 @@ export function mainTree(trees: Tree[], width: number, height: number): Tree | u
 export const confident = (t: Tree): boolean =>
   (t.tree.score ?? 0) >= MIN_CONF && (t.tree.kind === 'sapling' || (t.tree.speciesScore ?? 0) >= MIN_CONF);
 
-const card = ({ kind, species, symbol }: Part): Card => ({ kind, species, symbol });
+const card = ({ kind, species, symbol }: Part): PlacedCard => ({ kind, species, symbol });
 export const toForestTree = (t: Tree): ForestTree => ({
   tree: card(t.tree),
   top: t.top.map(card),

@@ -1,6 +1,6 @@
 # Symbols
 
-IDs in backticks are what `docs/cards/*.md` uses. Colors were read from Regeln p.8 and the card photos in `resources/`. "unverified" means it still needs checking against a physical card.
+IDs in backticks are what `cards/species/*.json` uses. Colors were read from Regeln p.8 and the card photos in `resources/`. "unverified" means it still needs checking against a physical card.
 
 ## Type icons (Typsymbole)
 A square icon with rounded corners and a white pictogram, at the left edge of a card or half, just above the name bar. A card can show **more than one** (butterflies show `insekt` and `schmetterling`; deer show `hirsch` and `paarhufer`).

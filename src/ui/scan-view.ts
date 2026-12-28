@@ -1,0 +1,53 @@
+import { SLOTS, type Tree } from '../forest/compose';
+import { $, el, KIND_DE, nameOf } from './dom';
+
+const FLASH_MS = 1000;
+const COOLDOWN_MS = 800;
+
+/** The tree being scanned and the button that adds it. */
+export class ScanView {
+  private readonly current = $('current');
+  private readonly addButton = $<HTMLButtonElement>('add');
+  private flashUntil = 0;
+  private cooldownUntil = 0;
+
+  onAddTap(handler: () => void): void {
+    this.addButton.onclick = handler;
+  }
+
+  /** The four slots lie around the tree like the cards on the table. */
+  renderTree(tree: Tree | undefined): void {
+    if (!tree) {
+      this.current.replaceChildren(el('p', 'hint', 'Halte einen Baum mittig vor die Kamera'));
+      return;
+    }
+    const grid = el('div', 'cross');
+    const slots = SLOTS.map((slot) => slotCell(KIND_DE[slot], tree[slot].map(nameOf).join(', ')));
+    grid.append(...slots, el('h2', 'slot-name', nameOf(tree.tree)));
+    this.current.replaceChildren(grid);
+  }
+
+  /** Enables the add button when a tree is ready. */
+  setAdd(tree: Tree | undefined): void {
+    this.addButton.disabled = !tree;
+    if (performance.now() < this.flashUntil) return;
+    this.addButton.textContent = 'Hinzufügen';
+  }
+
+  /** Call on a tap; false while the cooldown runs, so a double tap adds only once. */
+  confirmAdd(): boolean {
+    const now = performance.now();
+    if (now < this.cooldownUntil) return false;
+    this.flashUntil = now + FLASH_MS;
+    this.cooldownUntil = now + COOLDOWN_MS;
+    this.addButton.textContent = 'Hinzugefügt';
+    navigator.vibrate?.(30);
+    return true;
+  }
+}
+
+function slotCell(label: string, names: string): HTMLElement {
+  const cell = el('div', `slot slot-${label}${names ? '' : ' empty'}`);
+  cell.append(el('small', '', label), names || '–');
+  return cell;
+}

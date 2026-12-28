@@ -1,4 +1,5 @@
 """Paths, card catalog, label format and geometry shared by all steps."""
+import json
 import os
 import re
 from functools import cache
@@ -6,7 +7,6 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 ML = ROOT / "ml"
@@ -21,12 +21,12 @@ CLS_SIZE = 224  # every part is warped to this square for the classifiers (app m
 
 @cache
 def cards() -> dict[str, dict]:
-    """slug -> frontmatter of docs/cards/*.md for the sets in SETS."""
+    """slug -> card data from cards/species/*.json for the sets in SETS."""
     out = {}
-    for f in sorted((ROOT / "docs" / "cards").glob("*.md")):
-        fm = yaml.safe_load(f.read_text().split("---")[1])
-        if fm["set"] in SETS:
-            out[fm["slug"]] = fm
+    for f in sorted((ROOT / "cards" / "species").glob("*.json")):
+        card = json.loads(f.read_text(encoding="utf-8"))
+        if card["set"] in SETS:
+            out[card["slug"]] = card
     return out
 
 
@@ -43,7 +43,7 @@ def parse_label(label: str) -> tuple[str, str | None, str | None]:
     if species:
         card = cards().get(species)
         if not card:
-            raise ValueError(f"label {label!r}: unknown species {species!r} (see docs/cards)")
+            raise ValueError(f"label {label!r}: unknown species {species!r} (see cards/species)")
         if part in ("tree", "sapling") and card["kind"] != "tree" or part in ("top", "bottom", "left", "right") and part not in card["slot"]:
             raise ValueError(f"label {label!r}: {species} cannot be a {part}")
         symbol = symbol or (species if card["kind"] == "tree" else None)

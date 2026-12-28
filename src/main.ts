@@ -2,22 +2,47 @@ import './style.css';
 import * as ort from 'onnxruntime-web/wasm';
 import { startCamera } from './camera';
 import { loadOpenCV } from './cv/opencv';
-import { compose, confident, mainTree, toForestTree, type ForestTree, type Tree } from './forest/compose';
+import { compose, confident, mainTree, toForestTree, type Part, type Tree } from './forest/compose';
+import { Game } from './game';
 import { detectParts, loadModels, type Timing } from './ml/models';
-import { score, type Inputs } from './score/score';
-import { bindInputs, confirmAdd, debug, drawParts, renderForest, renderParts, renderTree, setAdd, setError, setStatus } from './ui';
+import { $, debug, setError, setStatus } from './ui/dom';
+import { ForestPanel } from './ui/forest-panel';
+import { Overlay, renderParts } from './ui/overlay';
+import { ScanView } from './ui/scan-view';
 
 // iOS WebKit cannot allocate the shared memory of multi-threaded wasm ("RangeError: Out of memory" in initWasm).
 // iPadOS reports itself as a Mac with touch.
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 // if (ios) ort.env.wasm.numThreads = 1;
 
-const video = document.getElementById('video') as HTMLVideoElement;
-const forest: ForestTree[] = [];
-const inputs: Inputs = { cave: 0, mostLinden: false, mostTrees: false };
 const HOLD_MS = 1000; // keep the last confident tree so the button doesn't flicker
-const canvas = document.createElement('canvas');
-const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+
+type Detector = { cv: unknown; models: Awaited<ReturnType<typeof loadModels>> };
+
+/** The last confident tree, held for HOLD_MS. */
+class HeldTree {
+  private tree?: Tree;
+  private heldSince = 0;
+
+  offer(tree: Tree | undefined, now: number): void {
+    if (!tree || !confident(tree)) return;
+    this.tree = tree;
+    this.heldSince = now;
+  }
+
+  get(now: number): Tree | undefined {
+    return now - this.heldSince < HOLD_MS ? this.tree : undefined;
+  }
+}
+
+const video = $<HTMLVideoElement>('video');
+const frame = document.createElement('canvas');
+const frameContext = frame.getContext('2d', { willReadFrequently: true })!;
+const game = new Game();
+const held = new HeldTree();
+const scanView = new ScanView();
+const overlay = new Overlay(video);
+let lastFrameAt = 0;
 
 /** A model file from public/models, or undefined when it is missing (the dev server answers unknown paths with index.html). */
 async function readModel(file: string): Promise<Uint8Array | undefined> {
@@ -26,54 +51,81 @@ async function readModel(file: string): Promise<Uint8Array | undefined> {
   return new Uint8Array(await r.arrayBuffer());
 }
 
-async function main() {
+/** Loads OpenCV and the models and starts the camera; undefined after showing the error. */
+async function startUp(): Promise<Detector | undefined> {
   setStatus('Lade Bilderkennung …');
-  let cv: unknown, models: Awaited<ReturnType<typeof loadModels>>;
   try {
-    [cv, models] = await Promise.all([loadOpenCV(), loadModels(readModel), startCamera(video)]);
+    const [cv, models] = await Promise.all([loadOpenCV(), loadModels(readModel), startCamera(video)]);
+    setStatus('');
+    return { cv, models };
   } catch (e) {
     setStatus('');
     setError((e as Error).message);
-    return;
+    return undefined;
   }
-  setStatus('');
-  const refresh = () => renderForest(forest, score(forest, inputs), inputs, (i) => { forest.splice(i, 1); refresh(); }, () => { forest.length = 0; Object.assign(inputs, { cave: 0, mostLinden: false, mostTrees: false }); refresh(); });
-  bindInputs(inputs, refresh);
-  refresh();
-  let lastReady: Tree | undefined, readyAt = 0;
-  document.getElementById('add')!.onclick = () => {
-    if (lastReady && performance.now() - readyAt < HOLD_MS && confirmAdd()) forest.push(toForestTree(lastReady));
-    refresh();
-  };
-  let last = performance.now();
+}
+
+function connectUi(): void {
+  const panel = new ForestPanel(game);
+  panel.render();
+  scanView.onAddTap(() => {
+    addHeldTree();
+    panel.render();
+  });
+}
+
+function addHeldTree(): void {
+  const tree = held.get(performance.now());
+  if (tree && scanView.confirmAdd()) game.add(toForestTree(tree));
+}
+
+function drawFrame(): void {
+  if (frame.width !== video.videoWidth) [frame.width, frame.height] = [video.videoWidth, video.videoHeight];
+  frameContext.drawImage(video, 0, 0);
+}
+
+function showParts(parts: Part[], timing: Timing): void {
+  const trees = compose(parts);
+  const current = mainTree(trees, frame.width, frame.height);
+  const now = performance.now();
+  held.offer(current, now);
+  const ready = held.get(now);
+  scanView.renderTree(ready ?? current); // show the tree a tap would add
+  scanView.setAdd(ready);
+  overlay.draw(parts, current);
+  if (debug) showDebug(parts, trees.length, timing, now);
+}
+
+function showDebug(parts: Part[], treeCount: number, timing: Timing, now: number): void {
+  renderParts(parts);
+  const fps = (1000 / (now - lastFrameAt)).toFixed(1);
+  setStatus(`${fps} fps · ${parts.length} Teile · ${treeCount} Bäume · Erkennung ${timing.detectMs.toFixed(0)} ms · Klassifizierung ${timing.classifyMs.toFixed(0)} ms`);
+  lastFrameAt = now;
+}
+
+async function runCameraLoop({ cv, models }: Detector): Promise<never> {
+  lastFrameAt = performance.now();
   // shortcut: one frame at a time, no smoothing across frames; add voting per slot if the result flickers
   for (;;) {
     await new Promise(requestAnimationFrame);
     if (!video.videoWidth) continue;
-    if (canvas.width !== video.videoWidth) [canvas.width, canvas.height] = [video.videoWidth, video.videoHeight];
-    ctx.drawImage(video, 0, 0);
-    let parts, timing: Timing;
+    drawFrame();
+    let detection: Awaited<ReturnType<typeof detectParts>>;
     try {
-      ({ parts, timing } = await detectParts(cv, models, ctx.getImageData(0, 0, canvas.width, canvas.height)));
+      detection = await detectParts(cv, models, frameContext.getImageData(0, 0, frame.width, frame.height));
     } catch (e) {
       console.error(e);
       continue;
     }
-    const trees = compose(parts);
-    const current = mainTree(trees, canvas.width, canvas.height);
-    const now = performance.now();
-    if (current && confident(current)) [lastReady, readyAt] = [current, now];
-    const ready = lastReady && now - readyAt < HOLD_MS ? lastReady : undefined;
-    renderTree(ready ?? current); // show the tree a tap would add
-    setAdd(ready);
-    if (!debug) drawParts(current ? [current.tree, ...current.top, ...current.bottom, ...current.left, ...current.right] : [], current, video);
-    if (debug) {
-      drawParts(parts, current, video);
-      renderParts(parts);
-      setStatus(`${(1000 / (now - last)).toFixed(1)} fps · ${parts.length} Teile · ${trees.length} Bäume · Erkennung ${timing.detectMs.toFixed(0)} ms · Klassifizierung ${timing.classifyMs.toFixed(0)} ms`);
-      last = now;
-    }
+    showParts(detection.parts, detection.timing);
   }
+}
+
+async function main(): Promise<void> {
+  const detector = await startUp();
+  if (!detector) return;
+  connectUi();
+  await runCameraLoop(detector);
 }
 
 void main();

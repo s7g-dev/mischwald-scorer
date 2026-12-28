@@ -72,7 +72,7 @@ uv run mwml crop     # finds the cards, writes references/cards/<photo>_<n>.jpg,
 
 Look through `references/cards/` and remove bad crops: cut off, two cards in one, or blurred. A card lying sideways is skipped with a message; turn it upright and photograph it again.
 
-**Fill in `references/cards.csv`**. One row per card image. Use the species slug, which is the file name in `docs/cards/` without `.md`.
+**Fill in `references/cards.csv`**. One row per card image. Use the species slug, which is the file name in `cards/species/` without `.json`.
 
 | Column | Tree card | Split card top/bottom | Split card left/right | Card back |
 |---|---|---|---|---|
@@ -190,7 +190,7 @@ Labelling a corrected frame takes about 30–60 s. Prefer many short videos in d
 ## Adding an expansion later
 
 1. Add its set to `SETS` in `mischwald_ml/common.py` (e.g. `("base", "alpin")`).
-2. Photograph its cards, run `crop`, and fill in `cards.csv`. The species are already in `docs/cards/`.
+2. Photograph its cards, run `crop`, and fill in `cards.csv`. The species are already in `cards/species/`.
 3. Record a few videos with expansion cards for `real/`.
 4. `synth`, `dataset`, `train all`. Keep the base videos in `real/test` to see that the base cards did not get worse.
 
