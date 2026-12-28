@@ -23,12 +23,13 @@ button.info { position: absolute; top: 12px; right: 12px; display: grid; place-i
 #sheet { position: relative; margin-top: -16px; padding: 16px 16px 0; border-radius: 16px 16px 0 0; border-top: 2px solid var(--bark); background: var(--forest); }
 #status { margin: 0; text-align: center; color: var(--sage); font-size: 14px; }
 #status:empty { display: none; }
-#error { margin: 8px 0; padding: 14px 16px; border: 1px solid var(--bark); border-radius: 12px; background: #3d1f1a; color: var(--paper); font-size: 16px; }
+#error, #camera-broken { margin: 8px 0; padding: 14px 16px; border: 1px solid var(--bark); border-radius: 12px; background: #3d1f1a; color: var(--paper); font-size: 16px; }
 #error:empty { display: none; }
+#camera-broken p { margin: 0 0 8px; }
 #offline { margin: 0; text-align: center; color: var(--sage); font-size: 14px; }
 #update { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 8px 8px 8px 14px; border: 1px solid var(--bark); border-radius: 12px; background: #1f2d23; font-size: 16px; }
-#update button, #install { min-height: 44px; padding: 0 16px; border: 2px solid var(--bark); border-radius: 14px; background: var(--walnut-dark); color: var(--paper); font: 600 16px var(--serif); }
-#update button { border-color: var(--moss); background: var(--moss); color: var(--on-moss); }
+#update button, #camera-broken button, #install { min-height: 44px; padding: 0 16px; border: 2px solid var(--bark); border-radius: 14px; background: var(--walnut-dark); color: var(--paper); font: 600 16px var(--serif); }
+#update button, #camera-broken button { border-color: var(--moss); background: var(--moss); color: var(--on-moss); }
 #install { display: block; margin: 16px auto; }
 #update[hidden], #install[hidden] { display: none; }
 #install-ios ol, #install-ios p { margin: 0 0 12px; padding-right: 12px; }

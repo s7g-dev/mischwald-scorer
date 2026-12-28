@@ -1,5 +1,5 @@
 import './style.css';
-import { startCamera } from './camera';
+import { Camera } from './camera';
 import { compose, confident, mainTree, toForestTree, type Part, type Tree } from './forest/compose';
 import { Game } from './game';
 import { DetectorCrashed, startDetector } from './ml/detector';
@@ -36,13 +36,22 @@ const game = new Game();
 const held = new HeldTree();
 const scanView = new ScanView();
 const overlay = new Overlay(video);
+const camera = new Camera(
+  video,
+  // a camera that works again must not clear another error
+  (text, replaces) => {
+    if (text || $('error').textContent === replaces) setError(text);
+  },
+  (broken) => ($('camera-broken').hidden = !broken),
+);
+$('camera-broken').querySelector('button')!.onclick = () => camera.retry();
 let lastFrameAt = 0;
 
-/** Loads OpenCV and the models and starts the camera; undefined after showing the error. */
+/** Loads OpenCV and the models; undefined after showing the error. */
 async function startUp(): Promise<Detector | undefined> {
   setStatus('Lade Bilderkennung …');
   try {
-    const [detector] = await Promise.all([startDetector(), startCamera(video)]);
+    const detector = await startDetector();
     setStatus('');
     return detector;
   } catch (e) {
@@ -110,6 +119,7 @@ async function runCameraLoop(detector: Detector): Promise<void> {
 
 async function main(): Promise<void> {
   setUpInfo(); // first, so the help also opens while loading or without a camera
+  void camera.start(); // independent of the detector
   const detector = await startUp();
   registerServiceWorker(); // only now, so the precache does not slow down the first load
   if (!detector) return;
