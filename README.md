@@ -93,4 +93,6 @@ public/        also the app icons and _headers (response headers on Cloudflare)
 
 ## Licence notes
 
+This is an unofficial fan project. It is not affiliated with, endorsed by or sponsored by Lookout Spiele. "Mischwald" is a name of its publisher and is used here only to say which game the app is for.
+
 The game, its card art and its rulebooks belong to their publisher. They are not part of this repository: `resources/` is gitignored. The code and the trained models are licensed under [AGPL-3.0](LICENSE), because the ML training uses Ultralytics YOLO (AGPL-3.0).
