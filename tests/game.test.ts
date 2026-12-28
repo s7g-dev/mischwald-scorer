@@ -14,6 +14,20 @@ describe('Game', () => {
     expect(game.score().total).toBe(1);
   });
 
+  it('replaces only the edited tree, and a second Erdkröte scores for both', () => {
+    const toad = { kind: 'bottom' as const, species: 'erdkroete' };
+    const withToads = (n: number): ForestTree => ({ ...linde(), bottom: Array.from({ length: n }, () => ({ ...toad })) });
+    const game = new Game();
+    game.add(withToads(1));
+    game.add(withToads(1));
+    const before = game.score().total;
+    const other = game.trees[0];
+    game.replace(1, withToads(2));
+    expect(game.trees[0]).toBe(other);
+    expect(game.trees[1].bottom).toHaveLength(2);
+    expect(game.score().total).toBe(before + 10);
+  });
+
   it('uses the answer for the Linde points', () => {
     const game = new Game();
     game.add(linde());

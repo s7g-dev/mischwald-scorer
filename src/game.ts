@@ -18,6 +18,10 @@ export class Game {
     this.forest.push(tree);
   }
 
+  replace(index: number, tree: ForestTree): void {
+    this.forest[index] = tree;
+  }
+
   remove(index: number): void {
     this.forest.splice(index, 1);
   }

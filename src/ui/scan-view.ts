@@ -1,5 +1,5 @@
-import { SLOTS, type Tree } from '../forest/compose';
-import { $, el, KIND_DE, nameOf } from './dom';
+import { SLOTS, type PlacedCard, type Tree } from '../forest/compose';
+import { $, el, KIND_DE, withSymbol } from './dom';
 
 const FLASH_MS = 1000;
 const COOLDOWN_MS = 800;
@@ -22,8 +22,10 @@ export class ScanView {
       return;
     }
     const grid = el('div', 'cross');
-    const slots = SLOTS.map((slot) => slotCell(KIND_DE[slot], tree[slot].map(nameOf).join(', ')));
-    grid.append(...slots, el('h2', 'slot-name', nameOf(tree.tree)));
+    const slots = SLOTS.map((slot) => slotCell(KIND_DE[slot], tree[slot]));
+    const name = el('h2', 'slot-name');
+    name.append(...withSymbol(tree.tree));
+    grid.append(...slots, name);
     this.current.replaceChildren(grid);
   }
 
@@ -46,8 +48,9 @@ export class ScanView {
   }
 }
 
-function slotCell(label: string, names: string): HTMLElement {
-  const cell = el('div', `slot slot-${label}${names ? '' : ' empty'}`);
-  cell.append(el('small', '', label), names || '–');
+function slotCell(label: string, cards: PlacedCard[]): HTMLElement {
+  const cell = el('div', `slot slot-${label}${cards.length ? '' : ' empty'}`);
+  const names = cards.flatMap((card, i) => [...(i ? [', '] : []), ...withSymbol(card)]);
+  cell.append(el('small', '', label), ...(names.length ? names : ['–']));
   return cell;
 }

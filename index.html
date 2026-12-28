@@ -30,6 +30,13 @@
         <label>Höhle (Karten) <input id="in-cave" type="number" min="0" inputmode="numeric"></label>
       </div>
       <ul id="forest-list"></ul><button id="reset">Neues Spiel</button>
+      <dialog id="edit" aria-labelledby="edit-title">
+        <form method="dialog">
+          <h2 id="edit-title" tabindex="-1" autofocus></h2>
+          <div id="edit-cards"></div>
+          <div class="bar"><button value="cancel">Abbrechen</button><button value="save" class="save">Speichern</button></div>
+        </form>
+      </dialog>
     </div>
     <div id="debug-list"></div>
     <script type="module" src="/src/main.ts"></script>

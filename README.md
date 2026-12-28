@@ -4,7 +4,7 @@ A web app that counts the final score of a game of [Mischwald](https://lookout-s
 
 **Supported language: German**
 
-**Status:** expansions are not supported yet. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Hinzufügen" adds a confidently detected tree to the forest (in memory). "Wald" opens the forest as a bottom panel with the points per tree and card and the total. There you also enter what the camera cannot see (cards in the cave, majorities against other players), remove trees or start a new game.
+**Status:** expansions are not supported yet. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Hinzufügen" adds a confidently detected tree to the forest (in memory). "Wald" opens the forest as a bottom panel with the points per tree and card and the total. There you also enter what the camera cannot see (cards in the cave, majorities against other players) or start a new game. Every card shows the first three letters of its tree symbol. Swiping a tree to the left reveals two buttons (always visible with a mouse): edit (correct species and symbols, add or remove attached cards) and remove.
 - Detection: ML models (a part detector and species/symbol classifiers) running in the browser with onnxruntime-web. They are trained with `ml/` and loaded from `public/models/`.
 - `src/forest/compose.ts` builds the tree composition from the detected parts.
 - `src/score/` scores the forest; each card's rule is in `src/cards/species/`.
@@ -57,13 +57,14 @@ Metrics: *card recall* is the share of expected cards with a detected part namin
 docs/          game knowledge: rules, symbols, card anatomy, scoring model
 cards/         card data, one JSON file per species, and its JSON schema
 src/           the web app (Vite + TypeScript, no framework)
+  assets/      icons
   ml/          onnxruntime-web: part detector + species/symbol classifiers
   forest/      tree composition from detected parts
   score/       forest queries and the forest score
   cards/       card catalog (from cards/), rules per card and fuzzy name matching
   cv/          OpenCV loading, warping; outline detection (OCR baseline)
   ocr/, identify.ts, tracker.ts   OCR baseline, used by pnpm cv:eval
-  ui/          current tree, forest panel, debug overlay
+  ui/          current tree, forest panel, edit dialog, debug overlay
   main.ts      camera loop;  game.ts: the forest and the user's answers
 tests/         vitest unit tests
 eval/          pnpm cv:eval

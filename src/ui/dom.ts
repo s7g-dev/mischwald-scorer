@@ -19,6 +19,31 @@ export function nameOf(card: PlacedCard): string {
   return BY_SLUG.get(card.species)?.name ?? card.species;
 }
 
+/** The symbol the card counts for; a tree card shows its own species, even when the classifier missed the symbol. */
+export function symbolOf(card: PlacedCard): string | undefined {
+  return card.symbol ?? (card.kind === 'tree' ? card.species : undefined);
+}
+
+/** The card's name followed by a short tag of its tree symbol; saplings have none. */
+export function withSymbol(card: PlacedCard): (string | Node)[] {
+  if (card.kind === 'sapling') return [nameOf(card)];
+  const tree = BY_SLUG.get(symbolOf(card) ?? '')?.name;
+  const tag = el('span', 'symbol', tree?.slice(0, 3) ?? '?');
+  tag.role = 'img';
+  tag.title = tag.ariaLabel = `Baumsymbol ${tree ?? 'unbekannt'}`;
+  return [nameOf(card), ' ', tag];
+}
+
+/** A button showing one of our own SVG icons. */
+export function iconButton(className: string, svg: string, label: string): HTMLButtonElement {
+  const button = el('button', className);
+  button.type = 'button';
+  button.innerHTML = svg;
+  button.firstElementChild!.setAttribute('aria-hidden', 'true');
+  button.ariaLabel = label;
+  return button;
+}
+
 export function setStatus(text: string): void {
   $('status').textContent = text;
 }

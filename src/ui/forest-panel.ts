@@ -1,9 +1,12 @@
+import pencilIcon from '../assets/icons/pencil-sparkles.svg?raw';
+import trashIcon from '../assets/icons/trash-leaf.svg?raw';
 import type { Card } from '../cards/Card';
 import { CARDS } from '../cards/catalog';
 import { SLOTS, type ForestTree } from '../forest/compose';
 import type { Game } from '../game';
 import type { ForestScore, TreeScore } from '../score/score';
-import { $, el, KIND_DE, nameOf } from './dom';
+import { $, el, iconButton, KIND_DE, withSymbol } from './dom';
+import { EditDialog } from './edit-dialog';
 
 type QuestionBox = { slug: string; label: HTMLLabelElement; input: HTMLInputElement };
 
@@ -13,6 +16,11 @@ export class ForestPanel {
   private readonly resetButton = $<HTMLButtonElement>('reset');
   /** Built once and only hidden later, so typing and ticking keep their focus. */
   private readonly questionBoxes: QuestionBox[];
+  private readonly editDialog = new EditDialog((index, tree) => {
+    this.game.replace(index, tree);
+    this.render();
+    this.focusRow(index);
+  });
 
   constructor(private readonly game: Game) {
     this.caveInput.oninput = () => {
@@ -67,26 +75,37 @@ export class ForestPanel {
     $('forest-list').replaceChildren(...rows);
   }
 
-  /** Points per card and a remove button. */
+  /** Points per card; swiping left reveals the edit and remove buttons. */
   private treeRow(tree: ForestTree, score: TreeScore, index: number): HTMLLIElement {
     const info = el('div', 'info');
-    info.append(el('strong', '', `${index + 1}. ${nameOf(tree.tree)} · ${score.total} Punkte`));
-    if (score.tree.points || score.tree.reason) info.append(pointsLine(`Baum ${score.tree.points}`, score.tree.reason));
+    const title = el('strong', '');
+    title.append(`${index + 1}. `, ...withSymbol(tree.tree), ` · ${score.total} Punkte`);
+    info.append(title);
+    if (score.tree.points || score.tree.reason) info.append(pointsLine([`Baum ${score.tree.points}`], score.tree.reason));
     for (const slot of SLOTS) {
-      tree[slot].forEach((card, k) => info.append(pointsLine(`${KIND_DE[slot]}: ${nameOf(card)} ${score[slot][k].points}`, score[slot][k].reason)));
+      tree[slot].forEach((card, k) => info.append(pointsLine([`${KIND_DE[slot]}: `, ...withSymbol(card), ` ${score[slot][k].points}`], score[slot][k].reason)));
     }
     if (!SLOTS.some((slot) => tree[slot].length)) info.append(el('div', 'sub', 'ohne Karten'));
 
-    const removeButton = el('button', 'rm', 'Entfernen');
+    const editButton = iconButton('action edit', pencilIcon, `Baum ${index + 1} bearbeiten`);
+    editButton.onclick = () => this.editDialog.open(tree, index);
+    const removeButton = iconButton('action remove', trashIcon, `Baum ${index + 1} entfernen`);
     removeButton.onclick = () => this.remove(index);
     const row = el('li', '');
-    row.append(info, removeButton);
+    row.tabIndex = -1;
+    row.append(info, editButton, removeButton);
     return row;
   }
 
   private remove(index: number): void {
     this.game.remove(index);
     this.render();
+    this.focusRow(Math.min(index, this.game.trees.length - 1));
+  }
+
+  /** Rows are rebuilt on render. Focusing the row, not a button in it, leaves it unswiped. */
+  private focusRow(index: number): void {
+    ($('forest-list').children[index] as HTMLElement | undefined)?.focus();
   }
 
   private confirmReset(): void {
@@ -96,8 +115,9 @@ export class ForestPanel {
   }
 }
 
-function pointsLine(text: string, reason: string): HTMLDivElement {
-  const line = el('div', 'sub', text);
+function pointsLine(text: (string | Node)[], reason: string): HTMLDivElement {
+  const line = el('div', 'sub');
+  line.append(...text);
   if (reason) line.append(el('small', 'why', ` ${reason}`));
   return line;
 }

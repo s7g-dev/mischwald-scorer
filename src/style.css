@@ -9,6 +9,7 @@
   --walnut: #4a2f1c;
   --walnut-dark: #2f1d11;
   --wood-muted: #cdbb9f;
+  --rust: #b3402f;
   --serif: ui-serif, "Iowan Old Style", Georgia, serif;
 }
 * { box-sizing: border-box; }
@@ -37,20 +38,51 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 /* margins cancel the row's height, so it lies over the picture, 8px above the sheet's 16px overlap, without moving the sheet */
 #actions { position: sticky; top: calc(env(safe-area-inset-top) + 8px); bottom: calc(env(safe-area-inset-bottom) + 12px); z-index: 1; display: flex; gap: 8px; margin: -72px 0 24px; padding: 0 12px; }
 #actions button { flex: 1; min-width: 0; height: 48px; border: 0; border-radius: 14px; font: inherit; font-weight: 700; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
-#open-forest, #forest { color: var(--paper); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
+#open-forest, #forest, #edit { color: var(--paper); background: repeating-linear-gradient(90deg, rgba(0,0,0,.06) 0 2px, transparent 2px 9px), linear-gradient(var(--walnut), var(--walnut-dark)); }
 #actions #open-forest { display: flex; align-items: center; justify-content: center; gap: 10px; border: 2px solid var(--bark); }
 #add { background: var(--moss); color: var(--on-moss); }
 #add:active:not(:disabled) { background: var(--moss-dark); }
 #add:disabled { background: var(--walnut-dark); color: var(--wood-muted); box-shadow: inset 0 0 0 1px var(--bark), 0 2px 8px rgba(0,0,0,.5); }
 #forest { position: fixed; inset: auto 0 0 0; width: 100%; max-width: none; max-height: 80dvh; margin: 0; padding: 0 0 env(safe-area-inset-bottom); overflow-y: auto; border: 0; border-top: 2px solid var(--bark); border-radius: 16px 16px 0 0; }
 #forest::backdrop { background: rgba(0,0,0,.6); }
-#forest header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 12px 12px 0; }
-#forest h2 { margin: 0; font: 600 20px var(--serif); }
-#forest header button { grid-area: 1 / 2; min-height: 44px; padding: 0 14px; border: 2px solid var(--bark); border-radius: 14px; background: none; color: var(--paper); font: 600 16px var(--serif); }
+#forest > header { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px; padding: 12px 12px 0; }
+#forest > header h2 { margin: 0; font: 600 20px var(--serif); }
+#forest > header button { grid-area: 1 / 2; }
+#forest > header button, #edit button:not(.action) { min-height: 44px; padding: 0 14px; border: 2px solid var(--bark); border-radius: 14px; background: none; color: var(--paper); font: 600 16px var(--serif); }
 #forest-summary { display: flex; flex-wrap: wrap; gap: 8px; grid-column: 1 / -1; }
 .pill { min-width: 26px; padding: 0 8px; border-radius: 999px; background: var(--walnut-dark); color: var(--paper); font: 600 14px/24px system-ui, sans-serif; text-align: center; }
-#forest ul { list-style: none; margin: 4px 0 0; padding: 0 12px; }
-#forest li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--bark); }
+#forest-list { list-style: none; margin: 4px 0 0; padding: 0 12px; }
+/* swipe left: the info fills the row, the buttons wait beside it */
+#forest-list li { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--bark); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+#forest-list li::-webkit-scrollbar { display: none; }
+#forest-list .info { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.action { display: grid; place-items: center; flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 14px; }
+#forest-list .action.remove { scroll-snap-align: end; }
+.action.edit { background: var(--moss); color: var(--on-moss); }
+.action.remove { background: var(--rust); color: var(--paper); }
+.action:focus-visible { outline-offset: -5px; }
+/* a mouse cannot swipe: show the buttons */
+@media (hover: hover) and (pointer: fine) { #forest-list .info { flex: 1 1 0; } }
+.symbol { display: inline-block; padding: 0 5px; border: 1px solid var(--bark); border-radius: 999px; background: var(--walnut-dark); color: var(--paper); font: 600 12px/18px system-ui, sans-serif; vertical-align: middle; }
+#edit { width: min(100% - 16px, 480px); max-width: none; max-height: 90dvh; padding: 0; overflow: hidden; border: 2px solid var(--bark); border-radius: 16px; }
+#edit[open] { display: flex; flex-direction: column; }
+#edit::backdrop { background: rgba(0,0,0,.6); }
+#edit form { display: flex; flex-direction: column; min-height: 0; }
+#edit h2 { margin: 0; padding: 12px; font: 600 20px var(--serif); }
+#edit-title { outline: none; }
+#edit h3 { margin: 0; font: 600 17px var(--serif); }
+/* a flick must not bounce or carry on into the forest behind */
+#edit-cards { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding: 0 12px; }
+#edit-cards section { padding: 10px 0; border-top: 1px solid var(--bark); }
+.card-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 44px; gap: 0 8px; align-items: end; margin: 6px 0; }
+.card-row .sub { grid-column: 1 / -1; }
+.card-row .sub:empty { display: none; }
+.card-row label { color: var(--wood-muted); font-size: 13px; }
+.card-row select { display: block; width: 100%; min-height: 44px; padding: 0 4px; text-overflow: ellipsis; border: 1px solid var(--bark); border-radius: 8px; background: var(--walnut-dark); color: var(--paper); font: 16px system-ui, sans-serif; }
+.card-row .action { width: 44px; height: 44px; border-radius: 8px; }
+#edit .bar { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--bark); }
+#edit .bar button { flex: 1; }
+#edit .bar .save { border-color: var(--moss); background: var(--moss); color: var(--on-moss); }
 #forest .info strong { font: 600 17px var(--serif); }
 #inputs { display: flex; flex-direction: column; gap: 6px; margin: 8px 12px 0; font-size: 15px; }
 #inputs label { display: flex; align-items: center; gap: 8px; min-height: 36px; }
@@ -60,8 +92,7 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 .why { opacity: .7; font-style: italic; }
 .sub { color: var(--wood-muted); font-size: 14px; }
 .empty-note { color: var(--wood-muted); font-size: 15px; }
-.rm, #reset { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--wood-muted); font: inherit; font-size: 15px; text-decoration: underline; }
-.rm { flex: none; }
+#reset { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--wood-muted); font: inherit; font-size: 15px; text-decoration: underline; }
 #reset { display: block; margin: 8px auto 12px; color: #f0a79a; }
 #reset[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) { #add { transition: background-color .15s; } }
