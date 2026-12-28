@@ -53,6 +53,13 @@ installButton.onclick = () => {
 };
 refresh();
 
+/** Releases the camera first: an installed iOS app can lose the picture when it reloads while the camera runs. */
+function reload(): void {
+  const stream = $<HTMLVideoElement>('video').srcObject as MediaStream | null;
+  stream?.getTracks().forEach((track) => track.stop());
+  location.reload();
+}
+
 export function registerServiceWorker(): void {
   let tapped = false;
   let activated = false;
@@ -67,7 +74,7 @@ export function registerServiceWorker(): void {
     },
     // also fires when another tab or window applied the update: don't reload under a forest
     onNeedReload() {
-      if (tapped) location.reload();
+      if (tapped) reload();
       else activated = true;
     },
     onRegisteredSW(_url, registration) {
@@ -78,7 +85,7 @@ export function registerServiceWorker(): void {
   });
   $('update').querySelector('button')!.onclick = () => {
     tapped = true;
-    if (activated) location.reload();
+    if (activated) reload();
     else void update();
   };
 }
