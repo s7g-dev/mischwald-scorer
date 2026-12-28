@@ -1,4 +1,10 @@
+<p align="center">
+  <img alt="ASCII art of a forrest with a plus symbol" src="public/icon-192.png">
+</p>
+
 # Mischwald scorer
+
+
 
 A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It runs entirely in the browser, with no server: you scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
 
