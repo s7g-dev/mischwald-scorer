@@ -2,3 +2,6 @@ allowBuilds:
   esbuild: false
   protobufjs: false
   workerd: false
+# workbox-build pins a vulnerable glob 11; remove once it uses a newer one
+overrides:
+  workbox-build>glob: ^14.0.0
