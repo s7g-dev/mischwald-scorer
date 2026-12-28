@@ -10,12 +10,14 @@ import { loadOpenCV } from '../src/cv/opencv';
 import { detectParts, loadModels } from '../src/ml/models';
 import { CARDS } from '../src/cards/catalog';
 import { compose } from '../src/forest/compose';
+import { mixupLines, newScore, readLabel, scoreFrame, scoreRows } from './parts';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // With several threads onnxruntime fetches its worker script from a file:// URL, which Node cannot do. Timings are single-threaded.
 ort.env.wasm.numThreads = 1;
 
 const FIX = 'resources/fixtures';
+const REAL = 'resources/ml/real/test/frames';
 const FPS = Number(process.env.CV_EVAL_FPS ?? 2);
 const MODELS = process.env.CV_EVAL_MODELS ?? 'public/models';
 const normalize = (s: string) =>
@@ -33,7 +35,7 @@ const toImage = (png: PNG) => ({ data: new Uint8ClampedArray(png.data), width: p
 function frames(file: string, name: string): ImageData[] {
   const dir = cache(name);
   if (/\.(jpe?g|png)$/i.test(file)) {
-    const out = `${dir}.png`;
+    const out = `${dir}@${MAX_SIDE}.png`;
     mkdirSync(cache(''), { recursive: true });
     if (!existsSync(out) || statSync(out).mtimeMs < statSync(file).mtimeMs)
       spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', file, '-vf', scale(), out], { stdio: 'inherit' });
@@ -90,6 +92,39 @@ function matched(cards: string[][], names: string[][]): number {
   return cards.filter((_, c) => claim(c, new Set())).length;
 }
 
+const table = (rows: object[]) => {
+  const cols = Object.keys(rows[0]);
+  return [`| ${cols.join(' | ')} |`, `|${cols.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${Object.values(r).join(' | ')} |`)].join('\n');
+};
+
+/** The report section scoring single parts against the labelme files of the real test frames. */
+async function partsReport(cv: any, models: Awaited<ReturnType<typeof loadModels>>): Promise<string> {
+  const labelled = existsSync(REAL) ? readdirSync(REAL).filter((f) => f.endsWith('.json')).sort() : [];
+  const title = `## Parts on labelled frames (${REAL})`;
+  if (!labelled.length) {
+    console.log(`No labelled frames in ${REAL}, parts table skipped.`);
+    return `${title}\n\nSkipped: no labelled frames.\n`;
+  }
+  const score = newScore();
+  for (const j of labelled) {
+    const { imagePath, imageWidth, imageHeight, shapes } = JSON.parse(readFileSync(join(REAL, j), 'utf8'));
+    const frame = parse(j).name;
+    const [img] = frames(join(REAL, parse(imagePath).base), `real-${frame}`);
+    const sx = img.width / imageWidth, sy = img.height / imageHeight;
+    const labels = (shapes as { label: string; points: number[][] }[]).map((s) => readLabel(s.label, s.points.map(([x, y]) => [x * sx, y * sy])));
+    scoreFrame(score, frame, labels, (await detectParts(cv, models, img)).parts);
+  }
+  const rows = scoreRows(score);
+  console.table(rows);
+  const mixups = (['species', 'symbol'] as const).map((key) => {
+    const lines = mixupLines(score[key]);
+    const text = `${key} mix-ups:\n${lines.length ? lines.map((l) => `- ${l}`).join('\n') : '- none'}`;
+    console.log(text);
+    return text;
+  });
+  return `${title}\n\n${labelled.length} frames.\n\n${table(rows)}\n\n${mixups.join('\n\n')}\n`;
+}
+
 it('cv eval', async () => {
   const cv = await loadOpenCV();
   const models = await loadModels(async (f) => (existsSync(join(MODELS, f)) ? readFileSync(join(MODELS, f)) : undefined));
@@ -132,7 +167,7 @@ it('cv eval', async () => {
     'detect ms': (s.detMs / s.frames).toFixed(0), 'classify ms': (s.clsMs / s.frames).toFixed(0),
   }));
   console.table(rows);
-  const cols = Object.keys(rows[0]);
-  const md = [`| ${cols.join(' | ')} |`, `|${cols.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${Object.values(r).join(' | ')} |`)].join('\n');
-  writeFileSync('eval-out/report.md', `# CV eval (ml, models ${MODELS}, fps ${FPS}, side ${MAX_SIDE})\n\n${md}\n`);
+  const parts = await partsReport(cv, models);
+  mkdirSync('eval-out', { recursive: true });
+  writeFileSync('eval-out/report.md', `# CV eval (ml, models ${MODELS}, fps ${FPS}, side ${MAX_SIDE})\n\n${table(rows)}\n\n${parts}`);
 }, 3_600_000);

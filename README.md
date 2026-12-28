@@ -31,7 +31,7 @@ The app needs trained models in `public/models/` (`detector.onnx`, `species.onnx
 | `pnpm dev` | dev server with HTTPS on the LAN |
 | `pnpm build` | type check and production build into `dist/` |
 | `pnpm test` | unit tests (vitest) |
-| `pnpm cv:eval` | runs the detection on the fixture videos/photos and writes `eval-out/report.md` plus an image per frame |
+| `pnpm cv:eval` | runs the detection on the fixture videos/photos and the labelled test frames, writes `eval-out/report.md` plus an image per fixture frame |
 | `cd ml && uv run mwml --help` | ML training flow, see [ml/README.md](ml/README.md) |
 
 ### Evaluation fixtures
@@ -48,6 +48,8 @@ Environment variables:
 - `CV_EVAL_MODELS`: model folder (default `public/models`).
 
 Metrics: *card recall* is the share of expected cards with a detected part naming one of their species; each part counts for one card only, so three Feldhasen need three detections. *Attached/fr* is the number of halves per frame that `compose` puts on a tree. *False q/fr* counts detected parts per frame that name no expected species, or no species at all.
+
+A second table scores the single parts against the labelme files in `resources/ml/real/test/frames` (a polygon per part, labelled `part/species/symbol`), per labelled part type. Detections and labels are matched one to one by overlap (IoU at least 0.5), ignoring the part type. *Recall* is the share of labels with a match, *false parts* counts unmatched detections under their detected type; that includes real cards that were left unlabelled, mostly ones cut off by the frame edge. *Type*, *species* and *symbol acc* are shares of the matched parts (saplings have no species or symbol). *Corner error* is the mean distance between corresponding corners as % of the label's diagonal. Species and symbol mix-ups are listed below the table with their frames. Frames without a label file are ignored.
 
 ## Repository layout
 

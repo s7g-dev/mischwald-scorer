@@ -57,7 +57,7 @@ function letterbox(cv: any, img: ImageData, size: number) {
 
 type Det = { cls: number; score: number; box: [number, number, number, number]; quad: Quad };
 
-const iou = (a: Det['box'], b: Det['box']) => {
+export const iou = (a: Det['box'], b: Det['box']) => {
   const w = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])), h = Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
   const i = w * h;
   return i / ((a[2] - a[0]) * (a[3] - a[1]) + (b[2] - b[0]) * (b[3] - b[1]) - i);
