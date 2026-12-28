@@ -58,14 +58,14 @@ docs/          game knowledge: rules, symbols, card anatomy, scoring model
 cards/         card data, one JSON file per species, and its JSON schema
 src/           the web app (Vite + TypeScript, no framework)
   assets/      icons
-  ml/          onnxruntime-web: part detector + species/symbol classifiers
+  ml/          onnxruntime-web: part detector + species/symbol classifiers, run in a web worker
   forest/      tree composition from detected parts
   score/       forest queries and the forest score
   cards/       card catalog (from cards/), rules per card and fuzzy name matching
   cv/          OpenCV loading, warping; outline detection (OCR baseline)
   ocr/, identify.ts, tracker.ts   OCR baseline, used by pnpm cv:eval
   ui/          current tree, forest panel, edit dialog, debug overlay
-  main.ts      camera loop;  game.ts: the forest and the user's answers
+  main.ts      camera loop, sends frames to the worker;  game.ts: the forest and the user's answers
 tests/         vitest unit tests
 eval/          pnpm cv:eval
 ml/            Python training pipeline (uv): synthetic data, labelling, training, ONNX export

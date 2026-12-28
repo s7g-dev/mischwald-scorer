@@ -3,7 +3,8 @@ let cached: Promise<any> | undefined;
 
 async function load(): Promise<any> {
   let m: any;
-  if (typeof window === 'undefined') {
+  // a web worker has no window either, but takes the browser path
+  if (typeof window === 'undefined' && !('WorkerGlobalScope' in globalThis)) {
     // Node: the module namespace is itself thenable and breaks import(); require() avoids that.
     const { createRequire } = await import('node:module');
     m = createRequire(import.meta.url)('@techstark/opencv-js');
