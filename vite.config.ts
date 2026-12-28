@@ -36,7 +36,6 @@ export default defineConfig({
       workbox: {
         // everything the app loads: a file type missing here does not work offline
         globPatterns: ['**/*.{html,js,css,wasm,onnx,json,svg,png}'],
-        globIgnores: ['wrangler.json'], // not served, and one 404 fails the whole install
         maximumFileSizeToCacheInBytes: 20_000_000, // the opencv chunk is 15.6 MB
       },
     }),

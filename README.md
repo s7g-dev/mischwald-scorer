@@ -44,12 +44,12 @@ A new deployment is detected at launch and when the app returns to the foregroun
 | Command | What it does |
 |---|---|
 | `pnpm dev` | dev server with HTTPS on the LAN |
-| `pnpm build` | type check and production build into `dist/` |
+| `pnpm build` | type check and production build into `.cloudflare/output/v1/workers/default/assets/` |
 | `pnpm test` | unit tests (vitest) |
 | `pnpm cv:eval` | runs the detection on the fixture videos/photos and the labelled test frames, writes `eval-out/report.md` plus an image per fixture frame |
 | `cd ml && uv run mwml --help` | ML training flow, see [ml/README.md](ml/README.md) |
 
-`pnpm preview` (production build served locally) and `pnpm run deploy` use wrangler and are specific to the maintainer's Cloudflare Worker (`wrangler.jsonc`). You don't need them to develop or host the app: any static HTTPS host can serve the build, as long as it sends the headers from `public/_headers`.
+`pnpm preview` (production build served locally) and `pnpm run deploy` are specific to the maintainer's Cloudflare Worker (`cloudflare.config.ts`); deploying uses the `cf` CLI. You don't need them to develop or host the app: any static HTTPS host can serve the build, as long as it sends the headers from `public/_headers`.
 
 ### Evaluation fixtures
 

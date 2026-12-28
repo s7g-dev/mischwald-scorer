@@ -14,8 +14,8 @@ Read `README.md` first, and `ml/README.md` for anything in `ml/`.
 - Adding a card: write the JSON file, then the rule file; both are picked up by file name. Supporting an expansion card: add its rule file (the `scoring` block in its JSON describes it, see `docs/game/scoring.md`). A card that asks the user has a `question` in its rule file and `needs_user_input: true` in its JSON. `tests/cards.test.ts` checks the card count and which sets are supported.
 - Part classes: `PARTS` in `ml/mischwald_ml/common.py` and `src/forest/compose.ts`, in the same order. Change both together.
 - Model I/O: the app (`src/ml/models.ts`) must preprocess exactly like training. Detector: ultralytics letterbox to `imgsz` (grey 114 padding; shrinks with area averaging on purpose), RGB in [0, 1]. Classifiers: the part quad warped to `CLS_SIZE`×`CLS_SIZE` (224), RGB in [0, 1]. Class names come from `public/models/*.json`, written by `mwml train`.
-- onnxruntime needs COOP/COEP headers to use threads: `vite.config.ts` sends them from the dev server, `public/_headers` from `pnpm preview` (`wrangler dev`) and on Cloudflare. Keep both in step.
-- `pnpm preview` and `pnpm run deploy` are specific to the maintainer's Cloudflare Worker (`wrangler.jsonc`). Never deploy without being asked.
+- onnxruntime needs COOP/COEP headers to use threads: `vite.config.ts` sends them from the dev server, `public/_headers` from `pnpm preview` (`vite preview`) and on Cloudflare. Keep both in step.
+- `pnpm preview` and `pnpm run deploy` are specific to the maintainer's Cloudflare Worker (`cloudflare.config.ts`). Never deploy without being asked.
 - The service worker precaches the file types in the `globPatterns` of `vite.config.ts`. Add any new runtime file type there, or it is missing offline.
 
 ## Rules
