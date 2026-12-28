@@ -81,9 +81,9 @@ export class ForestPanel {
     const title = el('strong', '');
     title.append(`${index + 1}. `, ...withSymbol(tree.tree), ` · ${score.total} Punkte`);
     info.append(title);
-    if (score.tree.points || score.tree.reason) info.append(pointsLine([`Baum ${score.tree.points}`], score.tree.reason));
+    if (score.tree.points || score.tree.reason) info.append(pointsLine('', [`Baum ${score.tree.points}`], score.tree.reason));
     for (const slot of SLOTS) {
-      tree[slot].forEach((card, k) => info.append(pointsLine([`${KIND_DE[slot]}: `, ...withSymbol(card), ` ${score[slot][k].points}`], score[slot][k].reason)));
+      tree[slot].forEach((card, k) => info.append(pointsLine(`${KIND_DE[slot]}:`, [...withSymbol(card), ` ${score[slot][k].points}`], score[slot][k].reason)));
     }
     if (!SLOTS.some((slot) => tree[slot].length)) info.append(el('div', 'sub', 'ohne Karten'));
 
@@ -115,9 +115,11 @@ export class ForestPanel {
   }
 }
 
-function pointsLine(text: (string | Node)[], reason: string): HTMLDivElement {
-  const line = el('div', 'sub');
-  line.append(...text);
-  if (reason) line.append(el('small', 'why', ` ${reason}`));
+function pointsLine(label: string, text: (string | Node)[], reason: string): HTMLDivElement {
+  const line = el('div', 'sub points-line');
+  const body = el('div', '');
+  body.append(...text);
+  if (reason) body.append(el('div', 'why', reason));
+  line.append(label, body);
   return line;
 }

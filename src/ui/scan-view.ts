@@ -50,7 +50,11 @@ export class ScanView {
 
 function slotCell(label: string, cards: PlacedCard[]): HTMLElement {
   const cell = el('div', `slot slot-${label}${cards.length ? '' : ' empty'}`);
-  const names = cards.flatMap((card, i) => [...(i ? [', '] : []), ...withSymbol(card)]);
+  const names = cards.map((card) => {
+    const line = el('div', '');
+    line.append(...withSymbol(card));
+    return line;
+  });
   cell.append(el('small', '', label), ...(names.length ? names : ['–']));
   return cell;
 }

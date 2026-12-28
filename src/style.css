@@ -89,7 +89,9 @@ button:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
 #inputs label[hidden] { display: none; }
 #inputs input[type=number] { width: 4.5em; min-height: 36px; padding: 0 8px; border: 1px solid var(--bark); border-radius: 8px; background: var(--walnut-dark); color: var(--paper); font: inherit; }
 #inputs input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--moss); }
-.why { opacity: .7; font-style: italic; }
+.why { opacity: .7; font-style: italic; font-size: smaller; }
+.points-line { display: flex; gap: .3em; }
+.points-line > div { min-width: 0; overflow-wrap: anywhere; }
 .sub { color: var(--wood-muted); font-size: 14px; }
 .empty-note { color: var(--wood-muted); font-size: 15px; }
 #reset { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--wood-muted); font: inherit; font-size: 15px; text-decoration: underline; }
