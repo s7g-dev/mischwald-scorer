@@ -1,5 +1,6 @@
 <p align="center">
-  <img alt="ASCII art of a forrest with a plus symbol" src="public/icon-192.png">
+  <img alt="ASCII art of a forrest with a plus symbol" src="public/icon-192.png"><br>
+  <a href="https://mischwald.spielplatz.dev">https://mischwald.spielplatz.dev</a>
 </p>
 
 # Mischwald scorer
