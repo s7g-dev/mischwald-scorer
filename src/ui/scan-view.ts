@@ -44,7 +44,15 @@ export class ScanView {
     this.cooldownUntil = now + COOLDOWN_MS;
     this.addButton.textContent = 'Hinzugefügt';
     navigator.vibrate?.(30);
+    this.blinkForest();
     return true;
+  }
+
+  /** The "Wald" button lights up green and settles back: the tree went in there. */
+  private blinkForest(): void {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lit = { boxShadow: '0 0 0 4px var(--moss), 0 0 24px 8px var(--moss)', scale: still ? '1' : '1.06' };
+    $('open-forest').animate([lit, {}], { duration: 700, easing: 'ease-out' });
   }
 }
 
