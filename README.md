@@ -8,7 +8,7 @@
 A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It is a progressive web app (PWA): it runs entirely in the browser with no server, can be installed on a phone and works offline. You scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
 
 > [!IMPORTANT]
-> There is are official iOS and Android Apps developed by [Digiced](https://digidiced.com/) which you can finde here: https://digidiced.com/forestshufflecounterapp/  
+> There are official iOS and Android Apps developed by [Digiced](https://digidiced.com/) which you can finde here: https://digidiced.com/forestshufflecounterapp/  
 
 > [!NOTE]
 > This App only supports the german game and the base version
