@@ -5,11 +5,13 @@
 
 # Mischwald scorer
 
-
-
 A web app that counts the final score of a game of [Mischwald](https://lookout-spiele.de/) from the phone camera. It is a progressive web app (PWA): it runs entirely in the browser with no server, can be installed on a phone and works offline. You scan one tree after another, the app recognises each tree and the cards attached to it, and adds them up.
 
-**Supported language: German**
+> [!IMPORTANT]
+> There is are official iOS and Android Apps developed by [Digiced](https://digidiced.com/) which you can finde here: https://digidiced.com/forestshufflecounterapp/  
+
+> [!NOTE]
+> This App only supports the german game and the base version
 
 **Status:** expansions are not supported yet. The app shows the tree closest to the centre of the camera picture and what is attached on each side. A tap on "Hinzufügen" adds a confidently detected tree to the forest (in memory). "Wald" opens the forest as a bottom panel with the points per tree and card and the total. There you also enter what the camera cannot see (cards in the cave, majorities against other players) or start a new game. Every card shows the first three letters of its tree symbol. A symbol the classifier is unsure about is marked red with a "?" to be checked; saving in the edit dialog clears the mark. Swiping a tree to the left reveals two buttons (always visible with a mouse): edit (correct species and symbols, add or remove attached cards) and remove. The round info button at the top right opens a German help dialog; its text is in `src/ui/info.html`. If the camera delivers no picture (seen in installed iOS apps), the app restarts the camera once, without reloading the page, and then shows a message with a button to try again.
 - Detection: ML models (a part detector and species/symbol classifiers) running in the browser with onnxruntime-web. They are trained with `ml/` and loaded from `public/models/`.
